@@ -40,14 +40,16 @@
 - 上傳檔案和 YouTube 都要能用（YouTube 速度只有固定級距，選不到的就停用）
 
 **貼給 Codex 的指令：**
-> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-01。依照任務裡的需求和負責檔案實作，
+> 請先讀 AGENTS.md 和 TASKS.md。開始前先處理 Claude 做完的 TASK-02：執行 npm run build，
+> 有錯誤就告訴我（簡單的錯誤可以直接修），沒問題就 commit：`TASK-02: 版面完善 (by Claude)`，並把 TASK-02 狀態改成「完成」。
+> 接著只做 TASK-01。依照任務裡的需求和負責檔案實作，
 > 所有原影片操作都要透過 source-player.js 的 player 介面。
 > 做完執行 npm run build 確認沒錯誤，用瀏覽器實際測試，把 TASK-01 狀態改成「待審查」，
 > 寫上改了什麼、使用者要怎麼試，然後 commit。
 
 ---
 
-### TASK-02　版面完善：全螢幕、iPhone 版面　｜　負責：Claude　｜　狀態：待辦（TASK-00 完成後）
+### TASK-02　版面完善：全螢幕、iPhone 版面　｜　負責：Claude　｜　狀態：完成
 負責檔案：`src/modules/layout.js`、`src/style.css`、`index.html` 的 `<header>` 部分。
 
 需求：
@@ -59,6 +61,16 @@
 - 按鈕在手機上要夠大好按
 
 （Claude 做完後，Codex 在下一個任務開始前幫忙 build 測試和 commit。）
+
+**完成紀錄（Claude）**
+- 改了：`src/modules/layout.js`、`src/style.css`、`index.html` 工具列多了「全螢幕」「收起 ▲」兩個按鈕
+- 每個視窗右上角有「放大／還原」按鈕（由 layout.js 產生，沒有改視窗的 HTML）
+- 全螢幕按鈕只在支援的瀏覽器出現（Mac 會有，iPhone 不會）
+- 收起工具列後，左上角出現「☰ 工具列」可以叫回來；收起狀態會記住
+- 沒手動切過方向時：直式畫面自動上下、橫式自動左右；按過「左右 / 上下」就記住手動選擇
+- 手指操作的裝置：按鈕高 44px、分隔線加粗，並有看不見的加大觸控範圍
+- 支援 iPhone 瀏海和底部橫條的安全區域
+- 使用者怎麼試：拖曳中間分隔線、按「放大」、按「收起 ▲」、按「全螢幕」；把瀏覽器視窗拉成直的看會不會自動變上下
 
 ---
 
@@ -87,7 +99,8 @@
   使用者的影片和錄影只存在自己的瀏覽器裡，不會上傳，所以公開沒關係
 
 **貼給 Codex 的指令：**
-> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-04。我的 GitHub 帳號名稱是：（填你的帳號）。
+> 請先讀 AGENTS.md 和 TASKS.md。如果 TASK-02 還沒 commit，先執行 npm run build，沒問題就 commit：`TASK-02: 版面完善 (by Claude)`，並把狀態改成「完成」。
+> 接著只做 TASK-04。我的 GitHub 帳號名稱是：angye1010。
 > 我看不懂程式，請用最簡單的方式帶我登入：用 GitHub CLI 的 `gh auth login --web`（沒安裝就幫我裝），
 > 我只要在瀏覽器輸入驗證碼、按授權就好。登入後把專案推到我的 GitHub 公開 repo `dance-practice`，
 > 並設定 GitHub Actions 自動部署到 GitHub Pages（vite.config.js 要設定正確的 base 路徑）。
