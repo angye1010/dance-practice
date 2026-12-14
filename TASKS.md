@@ -102,7 +102,13 @@
 
 ---
 
-### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：待辦（可以開始）
+### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：待審查
+
+**實作紀錄（Codex）**
+- `src/modules/source-player.js` 新增官方嵌入播放器、影片直連、分享文字解析和 `supports(feature)`。短網址若無法自動展開，可依提示開啟並複製轉址後的完整網址。
+- `src/modules/practice-controls.js` 依來源停用按鈕與快捷鍵。抖音與 TikTok 預設收起練習列，直接按影片播放。TikTok 回傳控制訊號後才開放對應功能。
+- 試用方式：貼上含影片編號的抖音或 TikTok 網址，點「載入」，展開練習列確認變速停用。再換成可播放的 MP4 直連，確認能跳秒、變速與設定 AB。
+- 建置通過。Chrome 實測 MP4 播放和變速、YouTube 控制恢復、TikTok 官方畫面載入。TikTok 控制回報僅用模擬訊號驗證。抖音、MOV、WebM 已檢查網址辨識，未驗證實際播放。短網址轉址與 iPhone Safari 仍待實測。
 負責檔案：`src/modules/source-player.js`
 
 需求：

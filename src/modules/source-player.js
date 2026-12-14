@@ -1,9 +1,10 @@
-// 原影片：上傳檔案 或 YouTube。
+// 原影片：上傳檔案、影片直連、YouTube、TikTok 或抖音。
 // 對外提供統一介面（player），其他功能（變速、AB 循環、字幕…）只透過這個介面操作，
 // 不要直接碰 <video> 或 YouTube API。
 //
 // player 介面：
-//   kind            'file' | 'youtube' | null
+//   kind            'file' | 'url' | 'youtube' | 'tiktok' | 'douyin' | null
+//   supports(feature) -> bool  練習列可操作的 play、pause、seek、rate、loop
 //   play() / pause()
 //   seek(sec)
 //   getTime() -> sec
@@ -30,28 +31,80 @@ export function initSourcePlayer() {
   let ytTimer = null;
   let objectUrl = null;
 
+  let generation = 0;
+  let linkRequest = 0;
+  let clip = null;
+  const native = () => kind === 'file' || kind === 'url';
+  const tip = document.createElement('div');
+  tip.className = 'pane-btn';
+  tip.style.cssText = 'top:52px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;white-space:normal;height:auto;padding:7px 10px;text-align:center;pointer-events:none';
+  tip.hidden = true;
+  tip.setAttribute('role', 'status');
+  video.parentElement.append(tip);
+  let tipTimer;
+  function hint(text) {
+    clearTimeout(tipTimer);
+    tip.textContent = text;
+    tip.hidden = false;
+    tipTimer = setTimeout(() => tip.hidden = true, 8000);
+  }
+
+  function command(type, value) {
+    clip.frame.contentWindow.postMessage({ type, value, 'x-tiktok-player': true }, 'https://www.tiktok.com');
+  }
+
   const player = {
     get kind() { return kind; },
+    supports(feature) {
+      const basic = native() || kind === 'youtube' || (kind === 'tiktok' && clip?.ready === true);
+      switch (feature) {
+        case 'play': case 'pause': return basic;
+        case 'seek': case 'loop': return basic && Number.isFinite(player.getDuration()) && player.getDuration() > 0;
+        case 'rate': case 'setRate': return player.getRates().length > 1;
+        default: return false;
+      }
+    },
     useCustomControls() { video.controls = false; },
-    getRate() { return kind === 'file' ? video.playbackRate : (yt?.getPlaybackRate?.() ?? 1); },
+    getRate() { return native() ? video.playbackRate : (yt?.getPlaybackRate?.() ?? 1); },
     getRates() {
-      return kind === 'file' ? [0.25, 0.5, 0.75, 1, 1.25, 1.5] : (yt?.getAvailablePlaybackRates?.() ?? [1]);
+      if (native()) return [0.25, 0.5, 0.75, 1, 1.25, 1.5];
+      return yt?.getAvailablePlaybackRates?.() ?? [1];
     },
-    play() { return kind === 'file' ? video.play() : yt?.playVideo(); },
-    pause() { kind === 'file' ? video.pause() : yt?.pauseVideo(); },
-    seek(sec) { kind === 'file' ? (video.currentTime = sec) : yt?.seekTo(sec, true); },
-    getTime() { return kind === 'file' ? video.currentTime : (yt?.getCurrentTime?.() ?? 0); },
-    getDuration() { return kind === 'file' ? video.duration : (yt?.getDuration?.() ?? 0); },
+    play() {
+      if (!player.supports('play')) return;
+      if (native()) return video.play();
+      if (clip) return command('play');
+      yt?.playVideo?.();
+    },
+    pause() {
+      if (!player.supports('pause')) return;
+      if (native()) return video.pause();
+      if (clip) return command('pause');
+      yt?.pauseVideo?.();
+    },
+    seek(sec) {
+      if (!player.supports('seek')) return;
+      if (native()) video.currentTime = sec;
+      else if (clip) command('seekTo', sec);
+      else yt?.seekTo?.(sec, true);
+    },
+    getTime() { return native() ? video.currentTime : (clip?.time ?? yt?.getCurrentTime?.() ?? 0); },
+    getDuration() { return native() ? video.duration : (clip?.duration ?? yt?.getDuration?.() ?? 0); },
     setRate(r) {
-      if (kind === 'file') { video.preservesPitch = true; video.playbackRate = r; }
-      else yt?.setPlaybackRate(r);
+      if (!player.supports('rate')) return;
+      if (native()) { video.preservesPitch = true; video.playbackRate = r; }
+      else yt?.setPlaybackRate?.(r);
     },
-    isPlaying() { return kind === 'file' ? !video.paused : yt?.getPlayerState?.() === 1; },
+    isPlaying() { return native() ? !video.paused : (clip?.playing ?? (yt?.getPlayerState?.() === 1)); },
     on(ev, fn) { (listeners[ev] ||= []).push(fn); },
-    element: () => (kind === 'file' ? video : ytHolder),
+    element: () => (native() ? video : ytHolder),
   };
 
   function reset() {
+    generation++;
+    linkRequest++;
+    clip = null;
+    tip.hidden = true;
     emit('reset');
     video.pause();
     video.removeAttribute('src');
@@ -72,19 +125,26 @@ export function initSourcePlayer() {
     const file = fileInput.files?.[0];
     if (!file) return;
     reset();
-    objectUrl = URL.createObjectURL(file);
-    video.src = objectUrl;
-    video.hidden = false;
-    placeholder.hidden = true;
-    kind = 'file';
+    loadNative(URL.createObjectURL(file), 'file');
     fileInput.value = '';
   });
-  video.addEventListener('ended', () => emit('ended'));
-  video.addEventListener('ratechange', () => emit('ratechange'));
-  video.addEventListener('loadedmetadata', () => emit('loaded'));
-  video.addEventListener('timeupdate', () => emit('timeupdate', video.currentTime));
-  video.addEventListener('play', () => emit('play'));
-  video.addEventListener('pause', () => emit('pause'));
+  function loadNative(src, type) {
+    kind = type;
+    if (type === 'file') objectUrl = src;
+    video.src = src;
+    video.hidden = false;
+    placeholder.hidden = true;
+  }
+  video.addEventListener('error', () => {
+    if (!native() || !video.error) return;
+    reset();
+    hint('無法播放，請確認影片格式與網址，或改用「上傳影片」。');
+  });
+  for (const event of ['ended', 'ratechange', 'loadedmetadata', 'timeupdate', 'play', 'pause']) {
+    video.addEventListener(event, () => {
+      if (native()) emit(event === 'loadedmetadata' ? 'loaded' : event, video.currentTime);
+    });
+  }
 
   // ---- YouTube ----
   function parseYouTubeId(url) {
@@ -107,7 +167,9 @@ export function initSourcePlayer() {
 
   async function loadYouTube(id) {
     reset();
+    const request = generation;
     await loadYouTubeApi();
+    if (request !== generation) return;
     ytHolder.hidden = false;
     placeholder.hidden = true;
     kind = 'youtube';
@@ -116,12 +178,14 @@ export function initSourcePlayer() {
       playerVars: { playsinline: 1, controls: video.controls ? 1 : 0, rel: 0, modestbranding: 1 },
       events: {
         onReady: () => {
+          if (request !== generation) return;
           // 要求最高畫質（YouTube 不一定照做）
           yt.setPlaybackQuality?.('highres');
           emit('loaded');
         },
         onPlaybackRateChange: () => emit('ratechange'),
         onStateChange: (e) => {
+          if (request !== generation) return;
           if (e.data === 0) emit('ended');
           if (e.data === 1) emit('play');
           if (e.data === 2) emit('pause');
@@ -132,12 +196,104 @@ export function initSourcePlayer() {
     ytTimer = setInterval(() => yt?.getCurrentTime && emit('timeupdate', yt.getCurrentTime()), 100);
   }
 
-  urlLoad.addEventListener('click', () => {
-    const url = urlInput.value.trim();
-    const id = parseYouTubeId(url);
-    if (id) return loadYouTube(id);
-    // TODO(TASK-03)：抖音 / TikTok 連結
-    alert('目前只支援 YouTube 網址，或用「上傳影片」');
+  // 分享文字只取網址。嵌入網址由平台與數字編號組合，不直接載入任意網頁。
+  function embed(platform, id) {
+    reset();
+    kind = platform;
+    const frame = document.createElement('iframe');
+    frame.title = platform === 'tiktok' ? 'TikTok 影片' : '抖音影片';
+    frame.allowFullscreen = true;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture';
+    if (platform === 'tiktok') {
+      clip = { frame, ready: false, playing: false, time: 0, duration: 0 };
+      frame.src = 'https://www.tiktok.com/player/v1/' + id;
+    } else {
+      frame.src = 'https://open.douyin.com/player/video?vid=' + id + '&autoplay=0';
+    }
+    ytHolder.replaceChildren(frame);
+    ytHolder.hidden = false;
+    placeholder.hidden = true;
+    emit('loaded');
+    hint('請用內嵌播放器播放。要使用完整功能（變速、扒舞分析），請下載影片後用「上傳影片」。');
+  }
+
+  window.addEventListener('message', ({ origin, source, data }) => {
+    if (!clip || origin !== 'https://www.tiktok.com' || source !== clip.frame.contentWindow ||
+        data?.['x-tiktok-player'] !== true) return;
+    const { type, value } = data;
+    if (type === 'onPlayerReady' || (type === 'onCurrentTime' && !clip.ready)) {
+      clip.ready = true;
+      emit('loaded');
+    }
+    if (type === 'onCurrentTime' && Number.isFinite(value?.currentTime) && Number.isFinite(value.duration)) {
+      clip.time = value.currentTime;
+      clip.duration = value.duration;
+      emit('timeupdate', clip.time);
+    } else if (type === 'onStateChange' && [0, 1, 2].includes(value)) {
+      clip.playing = value === 1;
+      emit(['ended', 'play', 'pause'][value]);
+    } else if (type === 'onPlayerError') {
+      clip.ready = clip.playing = false;
+      emit('reset');
+      emit('loaded');
+      hint('TikTok 無法播放這支影片，請確認分享權限或改用「上傳影片」。');
+    }
+  });
+
+  function postId(url) {
+    const path = url.pathname.match(/\/(?:video|share\/video|player\/v1|embed(?:\/v2)?|v)\/(\d{8,22})(?:\.html|\/|$)/);
+    if (path) return path[1];
+    for (const key of ['modal_id', 'item_id', 'vid']) {
+      const id = url.searchParams.get(key);
+      if (/^\d{8,22}$/.test(id)) return id;
+    }
+  }
+
+  urlInput.placeholder = '貼上影片網址';
+  urlInput.title = 'YouTube、抖音、TikTok 或 MP4、WebM、MOV 直連';
+  placeholder.querySelector('.ph-sub').textContent = '上傳影片或貼上 YouTube、抖音、TikTok、影片直連';
+  urlLoad.addEventListener('click', async () => {
+    const attempt = ++linkRequest;
+    const text = urlInput.value.trim();
+    const raw = text.match(/https?:\/\/[^\s，。！？「」]+/i)?.[0] ?? text;
+    if (/^[\w-]{11}$/.test(raw)) return loadYouTube(raw);
+    let url;
+    try {
+      url = new URL(raw.includes('://') ? raw : 'https://' + raw);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error();
+    } catch {
+      return hint('請貼上有效的影片網址。');
+    }
+    if (/\.(mp4|webm|mov)$/i.test(url.pathname)) {
+      reset();
+      return loadNative(url.href, 'url');
+    }
+    const host = url.hostname;
+    if (/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host)) {
+      const id = parseYouTubeId(url.href);
+      if (id) return loadYouTube(id);
+    }
+    const platform = host.match(/(?:^|\.)(douyin|tiktok)\.com$/)?.[1];
+    if (!platform) return hint('請貼上 YouTube、抖音、TikTok 或 MP4、WebM、MOV 影片網址。');
+    const id = postId(url);
+    if (id) return embed(platform, id);
+    if (/^(v\.douyin|v[mt]\.tiktok)\.com$/.test(host) || /^\/t\//.test(url.pathname)) {
+      try {
+        const response = await fetch(url, { method: 'HEAD', credentials: 'omit', signal: AbortSignal.timeout(5000) });
+        if (attempt !== linkRequest) return;
+        const resolved = new URL(response.url);
+        const resolvedId = postId(resolved);
+        if ((resolved.hostname === platform + '.com' || resolved.hostname.endsWith('.' + platform + '.com')) && resolvedId) return embed(platform, resolvedId);
+      } catch {
+        // 平台可能禁止跨來源讀取轉址，改由使用者在新分頁開啟。
+      }
+      if (attempt !== linkRequest) return;
+      if (confirm('短網址無法自動展開。要開啟原始連結嗎？請複製轉址後含影片編號的完整網址，再回來貼上。')) {
+        window.open(url.href, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    hint('請開啟影片，再貼上含影片編號的完整網址。');
   });
   urlInput.addEventListener('keydown', (e) => e.key === 'Enter' && urlLoad.click());
 

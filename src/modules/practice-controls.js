@@ -73,18 +73,25 @@ export function initPracticeControls(player) {
     el.title = title;
     el.setAttribute('aria-label', title);
   }
+  function positionFold() {
+    // 避開嵌入播放器右下角的全螢幕按鈕。
+    const embedded = player.kind === 'douyin' || player.kind === 'tiktok';
+    action('fold').style.bottom = embedded && panel.hidden ? '64px' : '';
+  }
   action('fold').onclick = () => {
     if (bar.classList.contains('pc-idle')) {
       panel.hidden = false;
     } else {
       panel.hidden = !panel.hidden;
     }
+    positionFold();
     describe(action('fold'), panel.hidden ? 'chevronUp' : 'chevronDown',
       panel.hidden ? '展開播放列' : '收合播放列');
     wake();
   };
 
   function syncRate() {
+    rate.disabled = !player.supports('rate');
     const available = player.getRates();
     for (const option of rate.options) option.disabled = !available.includes(+option.value);
     rate.value = String(player.getRate());
@@ -127,7 +134,10 @@ export function initPracticeControls(player) {
     slider.setAttribute('aria-valuetext', clock(t));
   }
   function allSeekable(enabled) {
-    for (const el of [slider, action('back'), action('next'), action('A'), action('B')]) el.disabled = !enabled;
+    const seekable = enabled && player.supports('seek');
+    for (const el of [slider, action('back'), action('next')]) el.disabled = !seekable;
+    const loop = seekable && player.supports('loop');
+    delay.disabled = action('A').disabled = action('B').disabled = !loop;
   }
   function cancel() {
     clearTimeout(timer);
@@ -239,12 +249,12 @@ export function initPracticeControls(player) {
   }
   function animate() {
     if (b !== null && !counting) checkBoundary();
-    if (playing && player.kind === 'file') frame = requestAnimationFrame(animate);
+    if (playing && (player.kind === 'file' || player.kind === 'url')) frame = requestAnimationFrame(animate);
   }
   function state(active) {
     playing = active;
     cancelAnimationFrame(frame);
-    if (playing && player.kind === 'file') frame = requestAnimationFrame(animate);
+    if (playing && (player.kind === 'file' || player.kind === 'url')) frame = requestAnimationFrame(animate);
     describe(action('toggle'), playing || counting ? 'pause' : 'play',
       counting ? '取消倒數' : playing ? '暫停（空白鍵）' : '播放（空白鍵）');
     wake();
@@ -258,8 +268,13 @@ export function initPracticeControls(player) {
     duration = 0;
   });
   player.on('loaded', () => {
-    bar.hidden = panel.hidden = false;
-    describe(action('fold'), 'chevronDown', '收合播放列');
+    bar.hidden = false;
+    panel.hidden = player.kind === 'douyin' || player.kind === 'tiktok';
+    positionFold();
+    describe(action('fold'), panel.hidden ? 'chevronUp' : 'chevronDown',
+      panel.hidden ? '展開播放列' : '收合播放列');
+    action('toggle').disabled = !player.supports('play') || !player.supports('pause');
+    time.textContent = total.textContent = '0:00';
     allSeekable(false);
     marks();
     syncRate();
@@ -285,8 +300,10 @@ export function initPracticeControls(player) {
     if (e.key === ' ' && e.target.closest('button:focus-visible') && !bar.contains(e.target)) return;
     const keys = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'next', '[': 'A', ']': 'B' };
     if (Object.hasOwn(keys, e.key)) {
+      if (action(keys[e.key]).disabled) return;
       if (!e.repeat || e.key.startsWith('Arrow')) action(keys[e.key]).click();
     } else if (e.key === '-' || e.key === '=') {
+      if (rate.disabled) return;
       const rates = speeds.filter(v => player.getRates().includes(v));
       const current = player.getRate();
       const next = e.key === '-' ? rates.reverse().find(v => v < current) : rates.find(v => v > current);
