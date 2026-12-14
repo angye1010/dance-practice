@@ -325,10 +325,48 @@
 - 已用桌機、手機尺寸實測：疊影、調整位置、延遲 3 秒（準備中倒數 → 開始顯示）
 - **給 Codex**：TASK-09 的檔案請一起 build、commit（可以併在 TASK-08 的 commit 裡，或另外 commit `TASK-09: 疊影＋延遲鏡子 (by Claude)`）
 
-### TASK-10　遠距操作：語音、耳機按鍵　｜　負責：待定　｜　狀態：之後再派
+### TASK-10　遠距操作：語音、耳機按鍵　｜　負責：Claude　｜　狀態：進行中
+負責檔案：新增 `src/modules/remote.js`、`src/modules/remote.css`；`index.html` 工具列加一個按鈕；`practice-controls.js` 只加一行（公開 A 點時間）
 
+需求：
+- 語音指令（中文）：播放／暫停／再一次（回到 A）／倒退／慢一點／快一點／原速／開始錄影／停止錄影
+- 藍牙耳機、線控按鍵（Media Session）：播放暫停、下一首＝再一次、上一首＝倒退
+- 執行指令時畫面中央出現大字提示，離很遠也看得到
+- 有設定倒數時，用語音或耳機開始播放也要先倒數
 
+---
 
+### TASK-11　骨架偵測基礎（MediaPipe）　｜　負責：Codex　｜　狀態：待辦（可以開始）
+負責檔案：新增 `src/modules/pose.js`、`src/modules/pose.css`；`public/models/`（模型檔）；在 `src/main.js` 加一行啟動。
+可以新增 npm 套件 `@mediapipe/tasks-vision`。
+
+這是之後「骨架比對、自動扒舞、走位」三個功能共用的基礎，請把介面設計好、寫清楚註解。
+
+需求：
+- 用 MediaPipe Pose Landmarker 偵測人體 33 個關節點
+- 可以同時偵測：「我的鏡頭」（即時）和原影片（只限上傳檔案、影片直連）
+- 多人：原影片最多 8 人（之後走位要用），鏡頭 1 人
+- 模型和 wasm 檔放在 `public/` 自己的網站裡，不從外部網站載入（隱私、離線也能用）；先用 lite 模型，保留切換 full 模型的設定
+- 優先用 GPU，不支援就自動改用 CPU；偵測頻率可調，iPhone 目標每秒至少 15 次
+- 只在有人需要時才跑（沒有任何功能訂閱時完全不運算，省電）
+- 對外介面（給之後的功能用），至少要有：
+  - `pose.subscribe(target, callback)` → target 是 `'camera'` 或 `'source'`；callback 收到 `{ time, people: [{ landmarks, worldLandmarks, score }] }`；回傳取消訂閱的函式
+  - `pose.status` 和狀態變化事件（載入中、執行中、錯誤）
+  - 工具函式：兩條骨頭的夾角、把關節座標正規化（以臀部中心為原點、身高為單位）
+- 每個視窗加一個「骨架」開關（照 AGENTS.md 設計規範），打開時在畫面上畫出骨架線，用來確認偵測正確；畫骨架時要考慮鏡像
+- 不能讓原本的播放、錄影變卡
+
+**貼給 Codex 的指令：**
+> 開始前：如果 `git status` 有 Claude 改過還沒存的檔案，先 npm run build，沒問題就 commit：`Claude 審查修正 (by Claude)` 並 push。
+> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-11。做完請實測：電腦鏡頭、一支多人舞蹈影片，記錄每秒偵測幾次、載入要幾秒，寫在完成紀錄裡。
+> 做完執行 npm run build，把 TASK-11 狀態改成「待審查」，寫上改了什麼、使用者要怎麼試，然後 commit 並 push。
+
+---
+
+## 第 4 階段：骨架應用（TASK-11 完成後再派）
+- TASK-12 骨架比對：比較自己和原舞者的動作，標出差最多的部位、打分數
+- TASK-13 自動扒舞：把原影片依動作變化切成小段，方便一段一段學
+- TASK-14 走位：多人影片抓出每個人的位置，畫成舞台俯視圖，可手動修正
 
 ### FIX-01　iPhone 實測回饋修正　｜　負責：Claude　｜　狀態：完成
 使用者回饋 → 修正：
@@ -351,5 +389,3 @@
 
 ---
 
-## 第 4 階段（之後再派）
-骨架比對、自動扒舞、走位
