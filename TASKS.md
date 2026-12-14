@@ -12,8 +12,10 @@
 
 ## 第 1 階段：能用的基本練舞畫面
 
-### TASK-00　建立專案、git　｜　負責：Codex　｜　狀態：待辦
+### TASK-00　建立專案、git　｜　負責：Codex　｜　狀態：完成
 負責檔案：無（只做安裝和 git）
+
+已建立 Git 紀錄，新增 package-lock.json 並更新 TASKS.md。建置成功，未修改 App 程式。可在這台 Mac 開啟 http://localhost:5173/ 查看首頁。尚未實測影片播放與鏡頭。
 
 **貼給 Codex 的指令：**
 > 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-00。
