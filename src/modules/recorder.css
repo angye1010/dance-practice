@@ -1,0 +1,60 @@
+#camera-overlay {
+  position: absolute; inset: 0; pointer-events: none; z-index: 16;
+  --rec-red: #f2384a; --rec-glass: rgba(0,0,0,.45); --rec-white: #fff;
+}
+#camera-overlay.reviewing { background: var(--rec-glass); }
+#camera-pane:has(.reviewing) :is(#camera-video, #camera-placeholder, .pane-tag) { visibility: hidden; }
+#take-review { pointer-events: auto; }
+#take-tools {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;
+  position: absolute; bottom: 12px; left: 4px; right: 4px;
+}
+#take-tools .pane-btn { position: relative; pointer-events: auto; }
+#take-tools #take-record {
+  display: grid; place-items: center; border-radius: 50%; width: 50px; height: 50px;
+  padding: 0; border: 2px solid var(--rec-white); background: var(--rec-glass);
+}
+#take-record::after {
+  content: ''; width: 36px; height: 36px; border-radius: 50%; background: var(--rec-red);
+  transition: border-radius .2s, transform .2s;
+}
+#take-record.recording::after { border-radius: 7px; transform: scale(.62); }
+#take-tools :disabled { opacity: .5; }
+#take-clock, #take-note {
+  position: absolute; left: 50%; transform: translateX(-50%); border-radius: 14px;
+  background: var(--rec-glass); color: var(--rec-white); padding: 7px 12px;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-size: 13px; text-align: center; width: max-content; max-width: 92%;
+}
+#take-clock { top: 10px; font-variant-numeric: tabular-nums; }
+#take-clock::before {
+  display: inline-block; content: ''; width: 9px; height: 9px; background: var(--rec-red);
+  margin-right: 7px; border-radius: 50%;
+}
+#take-note { bottom: 72px; }
+#camera-overlay:has(#take-review[controls]:not([hidden])) #take-tools { top: 10px; bottom: auto; right: 52px; }
+#take-library {
+  pointer-events: auto; width: min(520px, 94vw); max-height: 80dvh;
+  margin: auto; padding: 18px; background: var(--surface-solid); color: var(--text);
+  border: 1px solid var(--line); border-radius: 20px; text-align: left;
+}
+#take-library::backdrop { background: var(--rec-glass); }
+#take-library header, #take-library article { display: flex; align-items: center; justify-content: space-between; }
+#take-library header { font-size: 18px; }
+#take-library p, #take-library small { font-size: 12px; line-height: 1.6; color: var(--text-2); }
+#take-library p { margin: 5px 0 16px; }
+#take-library article { padding: 8px 0; border-top: 1px solid var(--line); }
+#take-library .icon-btn { flex: none; }
+#take-library [title="下載錄影"] svg { transform: rotate(180deg); }
+#take-library .take-open {
+  flex: 1; min-width: 0; height: auto; padding: 8px; white-space: normal;
+  text-align: left; font-size: 13px; justify-content: flex-start;
+}
+.take-open img { width: clamp(46px, 14vw, 88px); height: 58px; object-fit: contain; background: var(--pane); border-radius: 7px; }
+.take-open span { flex: 1; }
+.take-open small { display: block; }
+@media (pointer: coarse) { #take-tools .pane-btn { min-width: 44px; min-height: 44px; } }
+@media (max-width: 450px) {
+  #take-library { padding: 12px; }
+  #take-library .take-open svg { display: none; }
+}

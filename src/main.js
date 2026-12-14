@@ -1,3 +1,4 @@
+import { initRecorder } from './modules/recorder.js';
 import { initPracticeControls } from './modules/practice-controls.js';
 import { initNotes } from './modules/notes.js';
 import { initIcons } from './modules/icons.js';
@@ -13,6 +14,7 @@ initPracticeControls(source);
 initNotes(source);
 const camera = initCamera();
 initLayout();
+initRecorder(source, camera);
 
 // 方便在瀏覽器 console 除錯
 window.app = { source, camera, theme };

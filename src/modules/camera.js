@@ -93,5 +93,5 @@ export function initCamera() {
   navigator.mediaDevices?.addEventListener?.('devicechange', listDevices);
   listDevices().catch(() => {});
 
-  return { start, stop, getStream: () => stream, video };
+  return { start, stop, getStream: () => stream, isMirrored: () => mirrored, video };
 }
