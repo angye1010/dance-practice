@@ -91,7 +91,10 @@
 
 ---
 
-### TASK-04　上傳到 GitHub，讓 iPhone 也能用　｜　負責：Codex　｜　狀態：進行中
+### TASK-04　上傳到 GitHub，讓 iPhone 也能用　｜　負責：Codex　｜　狀態：完成
+
+新增 `vite.config.js`、`.github/workflows/pages.yml`，更新任務單。推送 main 後會自動部署。已確認 HTTPS 首頁及程式、樣式檔正常。可用 iPhone Safari 開啟 https://angye1010.github.io/dance-practice/ 並允許鏡頭，尚未實機測試。
+
 需求：
 - 建立 GitHub repo `dance-practice`，把專案推上去
 - 用 GitHub Pages 自動部署（每次推上去就自動更新網站），網址是 https，iPhone 才能開鏡頭
