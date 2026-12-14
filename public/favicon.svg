@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>:root { color: #984965 } @media (prefers-color-scheme:dark) { :root { color: #f4cfda } }</style>
+  <g fill="currentColor">
+  <path d="M59 33 Q55 32 50 32 C47 31 46 28 47 24 C49 14 35 13 28 25 C14 49 35 81 64 76 C76 74 86 68 94 57 C88 78 69 91 48 90 C17 89 -1 58 9 31 C15 15 30 5 44 9 C54 11 59 19 56 28 Z"/>
+  <path opacity=".76" d="M51 70 C49 60 34 56 34 45 C34 35 48 35 55 47 C61 29 85 29 86 42 C87 57 63 58 51 70 Z"/>
+  <path d="M78 1 Q80 12 91 14 Q80 16 78 26 Q76 16 65 14 Q76 12 78 1 Z"/>
+  </g>
+</svg>

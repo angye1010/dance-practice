@@ -146,7 +146,12 @@
 
 ---
 
-### TASK-05　Logo 和 App 圖示　｜　負責：Codex　｜　狀態：待辦（隨時可以做，和 TASK-01 不衝突）
+### TASK-05　Logo 和 App 圖示　｜　負責：Codex　｜　狀態：待審查
+
+**實作紀錄（Codex）**
+- 定稿採用 C「心羽」與 B 的 Snell Roundhand 手寫字，修順天鵝頸、愛心羽翼與星芒間距。比較頁在 `design/logo-options.html`。
+- 新增 `src/assets/logo.svg`、`public/favicon.svg`、`public/apple-touch-icon.png`（180px）、`public/icon-512.png`，更新 `index.html` 和 `src/style.css`。工具列圖形隨主題變色，主畫面圖示採 Cloud Dancer 底色。
+- 建置通過。已用 Mac Chrome 檢查 24px 標誌、三款淺色及深色主題。在 Mac 拉寬視窗看左上角與分頁，切換主題確認變色。iPhone 可用 Safari 分享選單加入主畫面，尚未實機驗證。缺少手寫字型的裝置會用替代字體。
 負責檔案：新增 `public/` 裡的圖示檔、`src/assets/logo.svg`；`index.html` 的 `<head>` 和 `.brand-mark`；
 `src/style.css` 裡 `.brand`、`.brand-mark` 相關樣式。
 
