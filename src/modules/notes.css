@@ -1,0 +1,100 @@
+/* 註記＋透明字幕（TASK-07）
+   註記面板和字幕都浮在影片上，所以用深色半透明＋白字（設計規範：影片上的控制項） */
+
+/* ---------- 註記按鈕（原影片右上角，放大按鈕左邊） ---------- */
+.notes-btn {
+  top: 8px; right: calc(8px + var(--btn-h) + 6px);
+  width: var(--btn-h); padding: 0;
+}
+.notes-count {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center;
+  background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- 字幕 ---------- */
+.notes-subs {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 16;
+  bottom: calc(var(--btn-h) * 2 + 34px);
+  width: max-content; max-width: 88%;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  pointer-events: none; transition: bottom .25s ease;
+}
+/* 控制列收起或淡出時，字幕往下移 */
+#source-pane:has(#source-controls-bar.pc-idle) .notes-subs,
+#source-pane:has(.pc-panel[hidden]) .notes-subs,
+#source-pane:has(#source-controls-bar[hidden]) .notes-subs { bottom: calc(var(--btn-h) + 22px); }
+
+.notes-sub {
+  padding: 6px 14px; border-radius: 10px;
+  font-size: clamp(15px, 2.1vw, 24px); font-weight: 600; line-height: 1.4; text-align: center;
+  color: #fff; background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  animation: note-in .22s ease;
+}
+@keyframes note-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- 註記面板 ---------- */
+.notes-panel {
+  position: absolute; z-index: 25; top: calc(16px + var(--btn-h)); right: 8px;
+  width: min(340px, calc(100% - 16px));
+  max-height: calc(100% - var(--btn-h) - 24px); /* 可以蓋過下面的控制列，手機上才放得下 */
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  color: #fff; font-size: 13px;
+  background: rgba(16, 16, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: np-in .2s ease;
+}
+@keyframes np-in { from { opacity: 0; transform: translateY(-4px); } }
+.np-head { display: flex; align-items: center; justify-content: space-between; padding-left: 4px; }
+.np-title { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
+.np-unsupported { color: rgba(255, 255, 255, 0.75); line-height: 1.6; padding: 4px; }
+
+.np-icon {
+  display: inline-grid; place-items: center; flex: none;
+  width: calc(var(--btn-h) - 6px); height: calc(var(--btn-h) - 6px);
+  border: 0; border-radius: 8px; background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer;
+}
+.np-icon:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.np-icon .icon { width: 16px; height: 16px; }
+.np-submit { background: rgba(255, 255, 255, 0.92); color: #141414; }
+.np-submit:hover { background: #fff; color: #141414; }
+
+.np-add, .np-list li { display: flex; align-items: center; gap: 6px; }
+.np-add { padding: 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
+
+.np-time {
+  flex: none; height: calc(var(--btn-h) - 6px); padding: 0 8px; border: 0; border-radius: 8px; cursor: pointer;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums;
+  color: #fff; background: rgba(255, 255, 255, 0.14);
+}
+.np-time:hover { background: rgba(255, 255, 255, 0.24); }
+
+.np-input, .np-text {
+  flex: 1; min-width: 0; height: calc(var(--btn-h) - 6px); padding: 0 8px;
+  border: 1px solid transparent; border-radius: 8px; outline: none;
+  font: inherit; font-size: 16px; /* iPhone 不自動放大 */ color: #fff; background: transparent;
+}
+.np-input { background: rgba(0, 0, 0, 0.25); }
+.np-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+.np-input:focus, .np-text:focus { border-color: rgba(255, 255, 255, 0.5); background: rgba(0, 0, 0, 0.35); }
+.np-text:hover { background: rgba(255, 255, 255, 0.06); }
+
+.np-dur {
+  flex: none; height: calc(var(--btn-h) - 6px); padding: 0 4px; border: 0; border-radius: 8px;
+  font: inherit; font-size: 12px; color: rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.1); cursor: pointer;
+}
+.np-dur option { color: #141414; }
+
+.np-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.np-list li { padding: 3px; border-radius: 10px; transition: background .2s; }
+.np-list li.active { background: rgba(255, 255, 255, 0.16); }
+.np-list li.active .np-jump { background: rgba(255, 255, 255, 0.92); color: #141414; }
+
+.np-empty { color: rgba(255, 255, 255, 0.6); line-height: 1.7; text-align: center; padding: 10px 6px; }
+.np-empty kbd {
+  display: inline-block; padding: 0 6px; border-radius: 5px; font: 600 11px/18px -apple-system, sans-serif;
+  background: rgba(255, 255, 255, 0.16); color: #fff;
+}

@@ -5,6 +5,7 @@
 // player 介面：
 //   kind            'file' | 'url' | 'youtube' | 'tiktok' | 'douyin' | null
 //   supports(feature) -> bool  練習列可操作的 play、pause、seek、rate、loop
+//   getSourceKey() -> string|null  目前影片的識別碼（註記等功能用來分開存資料）
 //   play() / pause()
 //   seek(sec)
 //   getTime() -> sec
@@ -27,6 +28,7 @@ export function initSourcePlayer() {
   const listeners = {};
   const emit = (ev, ...a) => (listeners[ev] || []).forEach((fn) => fn(...a));
   let kind = null;
+  let sourceKey = null;
   let yt = null;
   let ytTimer = null;
   let objectUrl = null;
@@ -55,6 +57,7 @@ export function initSourcePlayer() {
 
   const player = {
     get kind() { return kind; },
+    getSourceKey() { return sourceKey; },
     supports(feature) {
       const basic = native() || kind === 'youtube' || (kind === 'tiktok' && clip?.ready === true);
       switch (feature) {
@@ -118,6 +121,7 @@ export function initSourcePlayer() {
     ytHolder.hidden = true;
     placeholder.hidden = false;
     kind = null;
+    sourceKey = null;
   }
 
   // ---- 上傳檔案（保持原畫質，不轉檔）----
@@ -125,12 +129,14 @@ export function initSourcePlayer() {
     const file = fileInput.files?.[0];
     if (!file) return;
     reset();
+    sourceKey = 'file:' + file.name + ':' + file.size;
     loadNative(URL.createObjectURL(file), 'file');
     fileInput.value = '';
   });
   function loadNative(src, type) {
     kind = type;
     if (type === 'file') objectUrl = src;
+    else sourceKey = 'url:' + src;
     video.src = src;
     video.hidden = false;
     placeholder.hidden = true;
@@ -173,6 +179,7 @@ export function initSourcePlayer() {
     ytHolder.hidden = false;
     placeholder.hidden = true;
     kind = 'youtube';
+    sourceKey = 'yt:' + id;
     yt = new window.YT.Player('youtube-player', {
       videoId: id,
       playerVars: { playsinline: 1, controls: video.controls ? 1 : 0, rel: 0, modestbranding: 1 },
@@ -200,6 +207,7 @@ export function initSourcePlayer() {
   function embed(platform, id) {
     reset();
     kind = platform;
+    sourceKey = platform + ':' + id;
     const frame = document.createElement('iframe');
     frame.title = platform === 'tiktok' ? 'TikTok 影片' : '抖音影片';
     frame.allowFullscreen = true;
