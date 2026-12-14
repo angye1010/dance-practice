@@ -1,0 +1,116 @@
+/* 疊影＋延遲鏡子（TASK-09）
+   都浮在鏡頭畫面上，用深色半透明＋白字（設計規範：影片上的控制項） */
+
+/* ---------- 鏡頭視窗右上角的工具按鈕（放大按鈕左邊） ---------- */
+.cam-tool { top: 8px; width: var(--btn-h); padding: 0; }
+.ghost-btn { right: calc(8px + (var(--btn-h) + 6px)); }
+.delay-btn { right: calc(8px + (var(--btn-h) + 6px) * 2); }
+.delay-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center;
+  background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+/* 鏡頭還沒開時（淺色底），按鈕跟主題色；鏡頭開了才變深色玻璃（style.css 已處理 .pane-btn） */
+
+/* ---------- 延遲畫面、疊影畫面 ---------- */
+.delay-canvas {
+  position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%;
+  object-fit: contain; background: #0d0d0d; pointer-events: none;
+}
+.ghost-canvas {
+  position: absolute; left: 50%; top: 50%; z-index: 14; pointer-events: none; /* 在錄影按鈕（#camera-overlay）下面 */
+  transform-origin: center; will-change: transform, opacity;
+}
+.ghost-canvas.gray { filter: grayscale(1) contrast(1.15); }
+
+/* 延遲鏡子開著時，「我的鏡頭」標籤下方顯示延遲秒數 */
+.delay-tag {
+  position: absolute; top: calc(18px + 24px); left: 10px; z-index: 15; pointer-events: none;
+  padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  color: #fff; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-variant-numeric: tabular-nums;
+}
+.delay-tag::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: #7ad3ff; box-shadow: 0 0 8px #7ad3ff; vertical-align: 1px;
+}
+.delay-tag.waiting::before { background: #ffd36b; box-shadow: 0 0 8px #ffd36b; animation: delay-blink 1s infinite; }
+@keyframes delay-blink { 50% { opacity: .3; } }
+
+/* ---------- 調整位置的操作層 ---------- */
+.ghost-adjust {
+  position: absolute; inset: 0; z-index: 24; touch-action: none; cursor: grab;
+  outline: 2px dashed rgba(255, 255, 255, 0.55); outline-offset: -8px; border-radius: inherit;
+  background: rgba(0, 0, 0, 0.08);
+}
+.ghost-adjust:active { cursor: grabbing; }
+.ghost-adjust-hint {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none;
+  color: #fff; background: rgba(0, 0, 0, 0.55);
+}
+.ghost-done {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  height: var(--btn-h); padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 700; color: #141414; background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+/* 調整時把錄影按鈕等藏起來，避免誤觸 */
+#camera-pane.ghost-adjusting :is(#take-tools, .cam-tool, .pane-max) { visibility: hidden; }
+
+/* ---------- 鏡頭工具面板（疊影、延遲共用） ---------- */
+.cam-panel {
+  position: absolute; z-index: 25; top: calc(16px + var(--btn-h)); right: 8px;
+  width: min(300px, calc(100% - 16px)); max-height: calc(100% - var(--btn-h) - 24px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  color: #fff; font-size: 13px;
+  background: rgba(16, 16, 18, 0.74); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: cp-in .2s ease;
+}
+@keyframes cp-in { from { opacity: 0; transform: translateY(-4px); } }
+.cp-head { display: flex; align-items: center; justify-content: space-between; }
+.cp-title { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
+.cp-msg, .cp-desc { margin: 0; color: rgba(255, 255, 255, 0.72); line-height: 1.6; }
+.cp-body { display: flex; flex-direction: column; gap: 10px; }
+.cp-icon {
+  display: inline-grid; place-items: center; width: calc(var(--btn-h) - 6px); height: calc(var(--btn-h) - 6px);
+  border: 0; border-radius: 8px; background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer;
+}
+.cp-icon:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.cp-icon .icon { width: 16px; height: 16px; }
+
+.cp-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+.cp-switch input {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0; cursor: pointer;
+  width: 40px; height: 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: background .2s;
+}
+.cp-switch input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform .2s;
+}
+.cp-switch input:checked { background: #fff; }
+.cp-switch input:checked::after { background: #141414; transform: translateX(16px); }
+
+.cp-row { display: grid; grid-template-columns: 52px 1fr 42px; align-items: center; gap: 8px; }
+.cp-row span { color: rgba(255, 255, 255, 0.75); }
+.cp-row output { text-align: right; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.85); }
+.cp-row input[type=range] { width: 100%; accent-color: #fff; }
+
+.cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-chip, .cp-seg button {
+  display: inline-flex; align-items: center; gap: 5px; height: calc(var(--btn-h) - 6px); padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; color: #fff; background: transparent;
+}
+.cp-chip .icon { width: 15px; height: 15px; }
+.cp-chip:hover, .cp-seg button:hover { background: rgba(255, 255, 255, 0.12); }
+.cp-chip[aria-pressed="true"], .cp-seg button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.92); color: #141414; border-color: transparent; }
+
+.cp-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.cp-seg button { justify-content: center; border: 0; }
+
+/* 疊影移到框外時，不能讓鏡頭視窗被瀏覽器捲動（overflow: hidden 仍可能被捲動，clip 不會） */
+#camera-pane { overflow: clip; }

@@ -290,13 +290,21 @@
 
 ## 第 3 階段：對照練習的進階工具
 
-### TASK-09　疊影模式＋延遲鏡子　｜　負責：Claude　｜　狀態：待辦
+### TASK-09　疊影模式＋延遲鏡子　｜　負責：Claude　｜　狀態：完成，待 Codex commit
 負責檔案：新增 `src/modules/ghost.js`、`src/modules/ghost.css`、`src/modules/delay-mirror.js`；在 `src/main.js` 加一行啟動。
 
 需求：
 - **疊影**：把原影片半透明疊在自己的鏡頭畫面上（透明度可調、可以拖曳／縮放位置對齊身體），只適用上傳檔案和影片直連
 - **延遲鏡子**：鏡頭畫面延遲 3／5／8 秒顯示，跳完一段直接回頭看自己，不用錄影
 - 兩個都要照顧到 iPhone 的記憶體（降低解析度和張數）
+
+**完成紀錄（Claude）**
+- 新增 `src/modules/ghost.js`、`src/modules/ghost.css`、`src/modules/delay-mirror.js`；`src/main.js` 加兩行啟動；`icons.js` 新增 `layers`、`move`、`history`
+- 疊影：鏡頭視窗右上角「疊影」按鈕 → 原影片半透明疊在鏡頭上；透明度、大小、黑白、鏡像；「調整位置」可拖曳、雙指／滾輪縮放；設定會記住。只支援上傳檔案、影片直連
+- 延遲鏡子：鏡頭視窗右上角「延遲」按鈕 → 關／3／5／8 秒；手機 480 寬 15 張／秒、電腦 640 寬 24 張／秒，舊畫面立即釋放；切到背景自動停止
+- 疊影在錄影按鈕下層，不會擋到點擊；鏡頭視窗改成 overflow: clip，疊影拖到框外時視窗不會歪掉
+- 已用桌機、手機尺寸實測：疊影、調整位置、延遲 3 秒（準備中倒數 → 開始顯示）
+- **給 Codex**：TASK-09 的檔案請一起 build、commit（可以併在 TASK-08 的 commit 裡，或另外 commit `TASK-09: 疊影＋延遲鏡子 (by Claude)`）
 
 ### TASK-10　遠距操作：語音、耳機按鍵　｜　負責：待定　｜　狀態：之後再派
 

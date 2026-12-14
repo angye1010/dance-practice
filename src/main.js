@@ -6,6 +6,8 @@ import { initTheme } from './modules/theme.js';
 import { initSourcePlayer } from './modules/source-player.js';
 import { initCamera } from './modules/camera.js';
 import { initLayout } from './modules/layout.js';
+import { initGhost } from './modules/ghost.js';
+import { initDelayMirror } from './modules/delay-mirror.js';
 
 initIcons();
 const theme = initTheme();
@@ -15,6 +17,8 @@ initNotes(source);
 const camera = initCamera();
 initLayout();
 initRecorder(source, camera);
+initGhost(source, camera);
+initDelayMirror(camera);
 
 // 方便在瀏覽器 console 除錯
 window.app = { source, camera, theme };
