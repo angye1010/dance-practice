@@ -186,7 +186,12 @@
 
 ---
 
-### TASK-05b　Logo 文字轉成 SVG　｜　負責：Codex　｜　狀態：待辦（可以開始）
+### TASK-05b　Logo 文字轉成 SVG　｜　負責：Codex　｜　狀態：待審查
+
+**實作紀錄（Codex）**
+- 用 macOS Core Text 將 Snell Roundhand Bold 的 CueRina 手寫字轉為 `src/assets/wordmark.svg`，略加粗細筆畫。只含圖形路徑，不需安裝字型或新增套件。
+- 更新 `index.html` 和 `src/style.css` 的品牌區，保留讀屏名稱、主題配色、DANCE STUDIO 小字與原有小螢幕隱藏規則。
+- 用電腦開啟網站並拉寬視窗，查看左上角手寫字，切換主題後再縮窄視窗。建置通過，Mac Chrome 已檢查三種淺色、深色和 390px 寬度隱藏效果。尚未在 Windows、Android 實機驗證。
 負責檔案：`src/assets/`、`index.html` 的 `.brand`、`src/style.css` 的 `.brand` 相關樣式
 
 需求：

@@ -89,7 +89,11 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 }
 .brand-name {
   display: grid; justify-items: center; gap: 2px; color: var(--text);
-  font: 600 24px/1 "Snell Roundhand", "Apple Chancery", "URW Chancery L", cursive;
+}
+.brand-wordmark {
+  width: 91px; height: 24px; background: currentColor;
+  -webkit-mask: url('./assets/wordmark.svg') center / contain no-repeat;
+  mask: url('./assets/wordmark.svg') center / contain no-repeat;
 }
 .brand-sub {
   font: 600 7px/1 -apple-system, sans-serif; letter-spacing: .26em;
