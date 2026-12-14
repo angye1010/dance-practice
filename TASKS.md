@@ -102,7 +102,11 @@
 
 ---
 
-### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：待審查
+### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：完成（Claude 已審查）
+
+**Claude 審查（12/14）**
+- 程式結構良好：supports() 讓控制列自動停用不支援的按鈕，切換影片時不會被舊的 YouTube 請求干擾
+- 待使用者實測：抖音嵌入網址（open.douyin.com/player）、TikTok 播放、iPhone Safari
 
 **實作紀錄（Codex）**
 - `src/modules/source-player.js` 新增官方嵌入播放器、影片直連、分享文字解析和 `supports(feature)`。短網址若無法自動展開，可依提示開啟並複製轉址後的完整網址。
@@ -146,7 +150,12 @@
 
 ---
 
-### TASK-05　Logo 和 App 圖示　｜　負責：Codex　｜　狀態：待審查
+### TASK-05　Logo 和 App 圖示　｜　負責：Codex　｜　狀態：完成（Claude 已審查，後續見 TASK-05b）
+
+**Claude 審查（12/14）**
+- 已檢查：工具列 logo 在 Cloud Dancer、Raindrops on Roses、深色主題都清楚；網站上的 favicon、主畫面圖示路徑正確
+- 問題：「CueRina」手寫字用的是 Mac / iPhone 內建字型 Snell Roundhand，Windows 和 Android 沒有這個字型，
+  會變成一般粗體字（Windows 甚至可能變成 Comic Sans）→ 開 TASK-05b 把文字轉成 SVG 外框
 
 **實作紀錄（Codex）**
 - 定稿採用 C「心羽」與 B 的 Snell Roundhand 手寫字，修順天鵝頸、愛心羽翼與星芒間距。比較頁在 `design/logo-options.html`。
@@ -177,11 +186,60 @@
 
 ---
 
-## 第 2 階段（之後再派）
-- 錄影＋回放（MediaRecorder，iPhone 用 mp4）
-- 對比回放：錄影和原影片同步並排 / 疊影
-- 註記＋播放時的透明字幕
-- 八拍標記＋BPM
+### TASK-05b　Logo 文字轉成 SVG　｜　負責：Codex　｜　狀態：待辦（可以開始）
+負責檔案：`src/assets/`、`index.html` 的 `.brand`、`src/style.css` 的 `.brand` 相關樣式
+
+需求：
+- 把「CueRina」手寫字（目前靠 Snell Roundhand 字型）轉成 SVG 外框路徑，存成 `src/assets/wordmark.svg`，
+  讓 Windows、Android 等沒有這個字型的裝置看起來一模一樣
+- 顏色一樣跟主題走（`currentColor` / mask），「DANCE STUDIO」小字可以保留一般文字
+- 在 Mac 上用 Snell Roundhand 轉外框（例如用 macOS 內建工具或 opentype 類的方法），不要新增會打包進網站的 npm 套件
+- 小螢幕隱藏 logo 的規則不變
+
+**貼給 Codex 的指令：**
+> 開始前：如果 `git status` 有 Claude 改過還沒存的檔案，先 npm run build，沒問題就 commit：`Claude 審查修正 (by Claude)` 並 push。
+> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-05b。
+> 做完執行 npm run build，把 TASK-05b 狀態改成「待審查」，寫上改了什麼、我要怎麼看，然後 commit 並 push。
+
+---
+
+## 第 2 階段：錄影、回放、註記
+
+### TASK-06　錄影＋對比回放　｜　負責：Codex　｜　狀態：待辦（可以開始，可和 TASK-05b 依序做）
+負責檔案：新增 `src/modules/recorder.js`、`src/modules/recorder.css`；掛在 `#camera-overlay`；在 `src/main.js` 加一行啟動。
+可以在 `camera.js` 加「目前鏡像狀態」之類的讀取方法，但不要改其他部分。
+
+需求：
+- 鏡頭視窗上有圓形紅色錄影鈕（浮在影片上，照設計規範）
+- 按錄影時：記下「原影片當下的時間」，如果原影片是暫停的就同時開始播放（有 AB 循環就從 A 開始）
+- 錄影格式：Safari / iPhone 用 mp4，其他瀏覽器用 webm（用 MediaRecorder.isTypeSupported 判斷）；畫質用鏡頭的原始解析度
+- 錄好的每一段（take）存在 IndexedDB，關掉網頁再打開還在；可以刪除、可以下載（iPhone 下載後可存到照片）
+- 「我的錄影」清單：縮圖、日期時間、長度、錄的是原影片哪一段
+- **對比回放**：選一段錄影 → 原影片自動跳到當時的時間，兩邊同步播放（鏡頭視窗改播錄影）
+  - 對比回放時也能用控制列的變速、暫停，兩邊要一起動
+  - 可以切回即時鏡頭
+- 錄影時畫面上顯示紅點和錄影時間
+- 鏡像：錄下來的檔案是「沒鏡像」的真實畫面，回放時照目前鏡像設定顯示
+
+**貼給 Codex 的指令：**
+> 開始前：如果 `git status` 有 Claude 改過還沒存的檔案，先 npm run build，沒問題就 commit：`Claude 審查修正 (by Claude)` 並 push。
+> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-06。原影片的操作一律透過 player 介面；需要和控制列同步時，用 player 的事件，不要直接改 practice-controls.js 的內部。
+> 做完執行 npm run build，用 Chrome 實測錄影、存檔、重新整理後還在、對比回放同步。把 TASK-06 狀態改成「待審查」，寫上改了什麼、使用者要怎麼試，然後 commit 並 push。
+
+---
+
+### TASK-07　註記＋播放時的透明字幕　｜　負責：Claude　｜　狀態：待辦
+負責檔案：新增 `src/modules/notes.js`、`src/modules/notes.css`；掛在原影片視窗。
+
+需求：
+- 在目前時間加註記（例如「這裡手要更高」「第二個八拍轉身」），可以設定顯示幾秒
+- 播放到那個時間時，畫面上出現透明底的字幕提醒
+- 註記清單：點一下跳到那個時間、可編輯、可刪除
+- 每支影片各自存自己的註記（上傳檔案用檔名＋長度辨識，網址用網址辨識）
+
+### TASK-08　八拍標記＋BPM　｜　負責：待定　｜　狀態：之後再派
+
+
 
 ## 第 3、4 階段（之後再派）
 疊影模式、延遲鏡子、遠距操作（語音 / 耳機鍵）、骨架比對、自動扒舞、走位
