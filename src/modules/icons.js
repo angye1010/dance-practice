@@ -1,6 +1,12 @@
 // 線條圖示（SVG）。HTML 裡寫 <i data-icon="名稱"></i>，啟動時自動換成圖示。
 // JS 裡要換圖示用 setIcon(元素, '名稱')。
 const P = {
+  play: '<path d="M6 4v16l13-8z"/>',
+  pause: '<path d="M7 4v16M17 4v16"/>',
+  backTwo: '<path d="M8 3 4 7l4 4M4 7h9a7 7 0 1 1-7 10M11 13a2 2 0 1 1 3 2l-3 3h4"/>',
+  forwardTwo: '<path d="m16 3 4 4-4 4M20 7h-9a7 7 0 1 0 7 10M9 13a2 2 0 1 1 3 2l-3 3h4"/>',
+  timer: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 8 3-3m3-3 2-2"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
   upload: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   camera: '<rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/>',

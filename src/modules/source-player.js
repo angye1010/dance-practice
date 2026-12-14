@@ -9,8 +9,10 @@
 //   getTime() -> sec
 //   getDuration() -> sec
 //   setRate(r)      播放速度（YouTube 只支援 0.25~2 的固定級距）
+//   getRate() / getRates()  目前速度、可用速度
+//   useCustomControls()  在載入影片前切換到練習控制列
 //   isPlaying() -> bool
-//   on('timeupdate' | 'loaded' | 'play' | 'pause', fn)
+//   on('timeupdate' | 'loaded' | 'play' | 'pause' | 'reset' | 'ended' | 'ratechange', fn)
 
 export function initSourcePlayer() {
   const video = document.getElementById('source-video');
@@ -30,7 +32,12 @@ export function initSourcePlayer() {
 
   const player = {
     get kind() { return kind; },
-    play() { kind === 'file' ? video.play() : yt?.playVideo(); },
+    useCustomControls() { video.controls = false; },
+    getRate() { return kind === 'file' ? video.playbackRate : (yt?.getPlaybackRate?.() ?? 1); },
+    getRates() {
+      return kind === 'file' ? [0.25, 0.5, 0.75, 1, 1.25, 1.5] : (yt?.getAvailablePlaybackRates?.() ?? [1]);
+    },
+    play() { return kind === 'file' ? video.play() : yt?.playVideo(); },
     pause() { kind === 'file' ? video.pause() : yt?.pauseVideo(); },
     seek(sec) { kind === 'file' ? (video.currentTime = sec) : yt?.seekTo(sec, true); },
     getTime() { return kind === 'file' ? video.currentTime : (yt?.getCurrentTime?.() ?? 0); },
@@ -45,6 +52,7 @@ export function initSourcePlayer() {
   };
 
   function reset() {
+    emit('reset');
     video.pause();
     video.removeAttribute('src');
     video.load();
@@ -71,6 +79,8 @@ export function initSourcePlayer() {
     kind = 'file';
     fileInput.value = '';
   });
+  video.addEventListener('ended', () => emit('ended'));
+  video.addEventListener('ratechange', () => emit('ratechange'));
   video.addEventListener('loadedmetadata', () => emit('loaded'));
   video.addEventListener('timeupdate', () => emit('timeupdate', video.currentTime));
   video.addEventListener('play', () => emit('play'));
@@ -103,14 +113,16 @@ export function initSourcePlayer() {
     kind = 'youtube';
     yt = new window.YT.Player('youtube-player', {
       videoId: id,
-      playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+      playerVars: { playsinline: 1, controls: video.controls ? 1 : 0, rel: 0, modestbranding: 1 },
       events: {
         onReady: () => {
           // 要求最高畫質（YouTube 不一定照做）
           yt.setPlaybackQuality?.('highres');
           emit('loaded');
         },
+        onPlaybackRateChange: () => emit('ratechange'),
         onStateChange: (e) => {
+          if (e.data === 0) emit('ended');
           if (e.data === 1) emit('play');
           if (e.data === 2) emit('pause');
         },

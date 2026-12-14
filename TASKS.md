@@ -25,7 +25,12 @@
 
 ---
 
-### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：待辦（可以開始）
+### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：待審查
+
+**實作紀錄（Codex）**
+- 新增 `src/modules/practice-controls.js`、`src/modules/practice-controls.css`，在 `src/main.js` 啟動。擴充 `src/modules/source-player.js` 的速度、事件與控制列介面，在 `src/modules/icons.js` 補上播放、暫停、跳秒、倒數與收合圖示。
+- 上傳影片或載入 YouTube，選 0.75×，播放時按 A，幾秒後按 B。用計時器選 0、3 或 5 秒，檢查是否回到 A 再播放。按叉號清除循環，右側箭頭收合或展開。
+- 建置成功。在 Chrome 以本機測試影片與 YouTube 實測播放、變速與循環，另測跳秒、快捷鍵、倒數及取消、時間軸與收合。檢查 Cloud Dancer、Peach Dust、自訂深色與手機觸控尺寸。尚未在 Safari 或實體 iPhone 測試。
 負責檔案：新增 `src/modules/practice-controls.js`、`src/modules/practice-controls.css`；在 `src/main.js` 加一行啟動。
 可以在 `source-player.js` 的 player 介面加方法，但不要改其他部分。
 
