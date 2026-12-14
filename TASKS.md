@@ -91,7 +91,7 @@
 
 ---
 
-### TASK-04　上傳到 GitHub，讓 iPhone 也能用　｜　負責：Codex　｜　狀態：待辦（TASK-00 完成後就可以做，使用者已有 GitHub 帳號）
+### TASK-04　上傳到 GitHub，讓 iPhone 也能用　｜　負責：Codex　｜　狀態：進行中
 需求：
 - 建立 GitHub repo `dance-practice`，把專案推上去
 - 用 GitHub Pages 自動部署（每次推上去就自動更新網站），網址是 https，iPhone 才能開鏡頭
