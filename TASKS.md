@@ -25,7 +25,7 @@
 
 ---
 
-### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：待審查
+### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：完成（Claude 已審查）
 
 **實作紀錄（Codex）**
 - 新增 `src/modules/practice-controls.js`、`src/modules/practice-controls.css`，在 `src/main.js` 啟動。擴充 `src/modules/source-player.js` 的速度、事件與控制列介面，在 `src/modules/icons.js` 補上播放、暫停、跳秒、倒數與收合圖示。
@@ -43,6 +43,11 @@
 - 時間軸上標出 A、B 的位置
 - 鍵盤快捷鍵：空白鍵播放暫停、← → 前後 2 秒、[ ] 設 A B、- = 調速度
 - 上傳檔案和 YouTube 都要能用（YouTube 速度只有固定級距，選不到的就停用）
+
+**Claude 審查（12/14）**
+- 實測上傳影片：播放、跳秒、AB 循環、3 秒倒數、時間軸 A/B 標記都正常
+- 修正：按下狀態的按鈕（A、B、播放）在 Cloud Dancer 主題下太暗看不清楚，改成亮白底（practice-controls.css）
+- 待使用者在 iPhone Safari 實測，特別是 YouTube 影片的播放按鈕和變速
 
 **貼給 Codex 的指令：**
 > 請先讀 AGENTS.md 和 TASKS.md。開始前先處理 Claude 做完的 TASK-02b：執行 npm run build，有錯誤就告訴我
@@ -97,7 +102,7 @@
 
 ---
 
-### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：待辦（TASK-01 完成後）
+### TASK-03　抖音 / TikTok 和其他網址　｜　負責：Codex　｜　狀態：待辦（可以開始）
 負責檔案：`src/modules/source-player.js`
 
 需求：
@@ -107,6 +112,7 @@
 - 在介面上提示：要用完整功能（變速、扒舞分析）請下載影片後用「上傳影片」
 
 **貼給 Codex 的指令：**
+> 開始前：如果 `git status` 有 Claude 改過還沒存的檔案，先 npm run build，沒問題就 commit：`Claude 審查修正 (by Claude)` 並 push。
 > 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-03，只改 source-player.js。
 > 為 player 介面加一個 `supports(feature)` 方法，讓其他模組知道目前來源支援哪些功能，
 > 並讓 practice-controls.js 根據它停用不支援的按鈕（這部分可以改 practice-controls.js）。
@@ -152,6 +158,7 @@
 - 先給使用者 2～3 個方向的草圖（可以存成 `design/logo-options.html` 讓她用瀏覽器打開比較），她選好再做正式版
 
 **貼給 Codex 的指令：**
+> 開始前：如果 `git status` 有 Claude 改過還沒存的檔案，先 npm run build，沒問題就 commit：`Claude 審查修正 (by Claude)` 並 push。
 > 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-05。先設計 2～3 個 logo 方向，做成 design/logo-options.html，
 > 每個方向都在淺色（Cloud Dancer、Raindrops on Roses、Peach Dust）和深色底上各展示一次、也展示 24px 小尺寸，然後打開給我看，等我選。
 > 我選好之後再做正式版，依照任務裡的輸出清單完成。

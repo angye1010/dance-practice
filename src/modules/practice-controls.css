@@ -35,9 +35,11 @@
 .pc-row label { position: relative; flex-basis: 50px; gap: 3px; background: var(--highlight); }
 .pc-row select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 16px; }
 .pc-row label:focus-within, #source-controls-bar .icon-btn:hover { background: var(--highlight); }
+/* 按下的按鈕：在深色玻璃上用亮白底，任何主題色都看得清楚（Claude 審查時修改） */
 #source-controls-bar :is([aria-pressed="true"], [data-action="toggle"]) {
-  background: var(--grad); color: var(--on-accent);
+  background: rgba(255,255,255,.92); color: #141414;
 }
+#source-controls-bar :is([aria-pressed="true"], [data-action="toggle"]):hover { background: #fff; }
 #source-controls-bar :disabled { opacity: .4; cursor: default; }
 #source-controls-bar [data-action="fold"] {
   right: max(2%, calc(50% - 276px)); bottom: calc(14px + var(--btn-h));
