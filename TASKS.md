@@ -325,7 +325,7 @@
 - 已用桌機、手機尺寸實測：疊影、調整位置、延遲 3 秒（準備中倒數 → 開始顯示）
 - **給 Codex**：TASK-09 的檔案請一起 build、commit（可以併在 TASK-08 的 commit 裡，或另外 commit `TASK-09: 疊影＋延遲鏡子 (by Claude)`）
 
-### TASK-10　遠距操作：語音、耳機按鍵　｜　負責：Claude　｜　狀態：進行中
+### TASK-10　遠距操作：語音、耳機按鍵　｜　負責：Claude　｜　狀態：完成，待 Codex commit
 負責檔案：新增 `src/modules/remote.js`、`src/modules/remote.css`；`index.html` 工具列加一個按鈕；`practice-controls.js` 只加一行（公開 A 點時間）
 
 需求：
@@ -333,6 +333,16 @@
 - 藍牙耳機、線控按鍵（Media Session）：播放暫停、下一首＝再一次、上一首＝倒退
 - 執行指令時畫面中央出現大字提示，離很遠也看得到
 - 有設定倒數時，用語音或耳機開始播放也要先倒數
+
+**完成紀錄（Claude）**
+- 新增 `src/modules/remote.js`、`src/modules/remote.css`；工具列新增麥克風按鈕；`icons.js` 新增 `mic`、`headphones`；
+  `practice-controls.js` 的 marks() 公開 `bar.dataset.loopA / loopB`；`main.js` 加一行啟動
+- 語音（Web Speech API，zh-TW，連續聽取、斷掉自動重開）：播放、暫停／停、再一次（回到 A，沒有 A 就倒退 5 秒）、倒退、慢一點、快一點、原速、開始錄影、停止錄影
+- 耳機按鍵（Media Session）：播放／暫停、下一首＝再一次、上一首＝倒退；翻頁器 PageDown＝再一次、PageUp＝倒退
+- 指令都透過控制列按鈕執行，所以倒數、AB 循環照樣有效；執行時畫面中央出現大字提示
+- 已用模擬語音實測：播放、慢一點（1→0.75×）、再一次回到 A、暫停、PageDown 都正確
+- 限制：語音辨識要網路；音樂太大聲會聽不清楚；耳機按鍵只對上傳影片有效（YouTube 不支援）；iPhone 上開麥克風時音樂可能會變小聲，需實機確認
+- **給 Codex**：TASK-10 的檔案請一起 build、commit（可以併在 TASK-11 的 commit 裡，或另外 commit `TASK-10: 遠距操作 (by Claude)`）
 
 ---
 

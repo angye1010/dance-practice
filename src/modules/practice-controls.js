@@ -118,6 +118,9 @@ export function initPracticeControls(player, beats) {
       action(i ? 'B' : 'A').setAttribute('aria-pressed', point !== null);
     });
     action('clear').disabled = a === null;
+    // 公開目前的 A、B 時間，給遠距操作「再一次」用（Claude TASK-10）
+    bar.dataset.loopA = a ?? '';
+    bar.dataset.loopB = b ?? '';
   }
   let dragging = false;
   function draw() {
