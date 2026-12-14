@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0"
   }
 }

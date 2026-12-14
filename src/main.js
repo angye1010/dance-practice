@@ -1,3 +1,4 @@
+import { initPose } from './modules/pose.js';
 import { initBeats } from './modules/beats.js';
 import { initRecorder } from './modules/recorder.js';
 import { initPracticeControls } from './modules/practice-controls.js';
@@ -24,4 +25,4 @@ initDelayMirror(camera);
 initRemote(source);
 
 // 方便在瀏覽器 console 除錯
-window.app = { source, camera, theme };
+window.app = { source, camera, theme, pose: initPose(source, camera) };

@@ -346,7 +346,24 @@
 
 ---
 
-### TASK-11　骨架偵測基礎（MediaPipe）　｜　負責：Codex　｜　狀態：待辦（可以開始）
+### TASK-11　骨架偵測基礎（MediaPipe）　｜　負責：Codex　｜　狀態：待審查
+
+**實作紀錄（Codex）**
+- 新增 `src/modules/pose.js`、`pose.css`，`src/main.js` 啟動，`icons.js` 補骨架圖示，`source-player.js` 讓有跨來源授權的直連可讀取畫面，無授權時回到一般播放。更新 package.json 與鎖檔。MediaPipe 1.4.0、WASM、Lite／Full 模型、授權及背景偵測程式放在 `public/models/`，影像只在裝置處理。更新套件時需同步更新本站的程式與 WASM。
+- 用法：上傳多人影片或載入允許讀取的直連，開啟鏡頭，在兩個視窗右側各按「骨架」。可測試翻轉鏡像、暫停、切換影片和錄影。再按一次關閉。YouTube 等嵌入來源無法讀取畫面。
+- `window.app.pose` 提供 subscribe、status、onStatus、configure、boneAngle、normalizeLandmarks，見 pose.js 註解。預設 Lite、上限每秒 20 次。原片最多 8 人，鏡頭 1 人；每人 33 點。無訂閱就停止背景執行緒。寬幅原片分區辨識再合併，人物順序不等於固定身分。
+
+**效能測試（MacBook Pro，Chrome 無頭模式，本機網站，Lite、GPU）**
+- 實體鏡頭與 [cottonbro studio 的三人舞](https://www.pexels.com/video/group-of-three-hip-hop-dancers-10264813/) 同開約 12.5 秒。載入從訂閱到第一筆結果，含初始化；速度以首末回報間隔計算，含無人畫面。已暖機，未計網站下載時間。測試影片沒有加入專案。
+
+| 來源 | 首次回報 | 回報次數 | 平均每秒偵測 |
+| --- | --- | --- | --- |
+| MacBook Pro 內建鏡頭 1920×1080、30 fps | 0.88 秒 | 175 | 15.1 次 |
+| 三人舞影片 4096×2160 | 0.34 秒 | 180 | 14.8 次 |
+
+- 影片 162 次回報 3 人，18 次回報 2 人。這是人數統計，不能代表關節正確率。單獨測試三人舞約每秒 15.0 次。開發初次 GPU 冷啟動曾約 5 秒。
+- 另測 Full、頻率調整、模擬 GPU 不可用後切到 CPU、跨來源直連、取消訂閱。用模擬鏡頭在雙路開啟時錄影 5.2 秒並存檔成功，Chrome 回報播放 197 格、掉格 0。實體鏡頭測試未錄影。
+- 限制：重疊、遠景及快速移動可能漏人、重複或連錯關節。未實測 8 人、iPhone Safari 的 15 次目標或離線重新開站。首次載入需網路，離線仍需網站與檔案已備妥。
 負責檔案：新增 `src/modules/pose.js`、`src/modules/pose.css`；`public/models/`（模型檔）；在 `src/main.js` 加一行啟動。
 可以新增 npm 套件 `@mediapipe/tasks-vision`。
 

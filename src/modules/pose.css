@@ -1,0 +1,17 @@
+.pose-lines {
+  --pose-edge: rgba(0,0,0,.6); --pose-dot: #fff;
+  --pose-0: #64ffda; --pose-1: #ff92cb; --pose-2: #ffdb63; --pose-3: #7fceff;
+  --pose-4: #dca3ff; --pose-5: #ff9e64; --pose-6: #a8ff81; --pose-7: #ff8585;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  z-index: 12; pointer-events: none;
+}
+.pane:has(video.mirrored:not([hidden])) .pose-lines { transform: scaleX(-1); }
+#camera-pane:has(.reviewing, .delay-canvas:not([hidden])) :is(.pose-lines,.pose-switch) { display: none; }
+.pose-switch { top: calc(var(--btn-h) + 16px); right: 8px; }
+.pose-note {
+  position: absolute; z-index: 21; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(0,0,0,.55); color: white; padding: 9px 14px; border-radius: 12px;
+  width: max-content; max-width: 92%; text-align: center; font-size: 13px; pointer-events: none;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+@media (max-width:820px) { .pose-switch { width: var(--btn-h); padding: 0; } }

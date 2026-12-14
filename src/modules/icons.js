@@ -1,6 +1,7 @@
 // 線條圖示（SVG）。HTML 裡寫 <i data-icon="名稱"></i>，啟動時自動換成圖示。
 // JS 裡要換圖示用 setIcon(元素, '名稱')。
 const P = {
+  pose: '<circle cx="12" cy="4" r="2"/><path d="m3 6 9 4 9-4M12 10v5l-6 6m6-6 6 6"/>',
   play: '<path d="M6 4v16l13-8z"/>',
   pause: '<path d="M7 4v16M17 4v16"/>',
   backTwo: '<path d="M8 3 4 7l4 4M4 7h9a7 7 0 1 1-7 10M11 13a2 2 0 1 1 3 2l-3 3h4"/>',

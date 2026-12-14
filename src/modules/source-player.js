@@ -131,6 +131,7 @@ export function initSourcePlayer() {
     emit('reset');
     video.pause();
     video.removeAttribute('src');
+    video.removeAttribute('crossorigin');
     video.load();
     video.hidden = true;
     if (objectUrl) URL.revokeObjectURL(objectUrl), (objectUrl = null);
@@ -156,13 +157,23 @@ export function initSourcePlayer() {
   function loadNative(src, type) {
     kind = type;
     if (type === 'file') objectUrl = src;
-    else sourceKey = 'url:' + src;
+    else {
+      sourceKey = 'url:' + src;
+      // 允許跨來源讀取的直連才可送入本機骨架偵測。
+      video.crossOrigin = 'anonymous';
+    }
     video.src = src;
     video.hidden = false;
     placeholder.hidden = true;
   }
   video.addEventListener('error', () => {
     if (!native() || !video.error) return;
+    if (kind === 'url' && video.hasAttribute('crossorigin') && !video.readyState) {
+      // 不提供跨來源授權的網站仍可使用一般播放。
+      video.removeAttribute('crossorigin');
+      video.load();
+      return;
+    }
     reset();
     hint('無法播放，請確認影片格式與網址，或改用「上傳影片」。');
   });
