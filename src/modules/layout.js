@@ -5,6 +5,8 @@
 // - 整頁全螢幕（裝置不支援就隱藏按鈕，例如 iPhone）
 // - 工具列可收起，收起後左上角留一個小按鈕
 // - 沒有手動選過方向時：直拿（直式）自動上下排列，橫拿自動左右排列
+import { setIcon, iconHTML } from './icons.js';
+
 const MIN = 10; // 最小 10%
 const MAX = 90;
 
@@ -24,9 +26,11 @@ export function initLayout() {
   applyRatio();
 
   // ---------- 方向 ----------
+  const layoutBtn = document.getElementById('layout-toggle');
   const setDir = (dir) => {
     stage.classList.remove('horizontal', 'vertical');
     stage.classList.add(dir);
+    setIcon(layoutBtn, dir === 'vertical' ? 'layoutV' : 'layoutH');
   };
   const autoDir = () => (window.innerHeight > window.innerWidth ? 'vertical' : 'horizontal');
   const applyDir = () => setDir(localStorage.getItem('layout.dir') || autoDir());
@@ -38,7 +42,7 @@ export function initLayout() {
 
   if (localStorage.getItem('layout.swapped') === '1') stage.classList.add('swapped');
 
-  document.getElementById('layout-toggle').addEventListener('click', () => {
+  layoutBtn.addEventListener('click', () => {
     const next = stage.classList.contains('vertical') ? 'horizontal' : 'vertical';
     setDir(next);
     localStorage.setItem('layout.dir', next); // 手動選過就記住
@@ -83,14 +87,15 @@ export function initLayout() {
     stage.classList.toggle('max-source', maxed === 'source');
     stage.classList.toggle('max-camera', maxed === 'camera');
     for (const [k, btn] of Object.entries(maxButtons)) {
-      btn.textContent = maxed === k ? '還原' : '放大';
+      setIcon(btn, maxed === k ? 'shrink' : 'expand');
       btn.title = maxed === k ? '回到兩個視窗' : '只顯示這個視窗';
+      btn.classList.toggle('active', maxed === k);
     }
   };
   for (const [which, pane] of [['source', sourcePane], ['camera', cameraPane]]) {
     const btn = document.createElement('button');
     btn.className = 'pane-btn pane-max';
-    btn.textContent = '放大';
+    btn.innerHTML = iconHTML('expand');
     btn.title = '只顯示這個視窗';
     btn.addEventListener('click', () => setMax(which));
     pane.appendChild(btn);
@@ -108,7 +113,10 @@ export function initLayout() {
       if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
     });
-    const sync = () => (fsBtn.textContent = isFs() ? '離開全螢幕' : '全螢幕');
+    const sync = () => {
+      setIcon(fsBtn, isFs() ? 'exitFullscreen' : 'fullscreen');
+      fsBtn.title = isFs() ? '離開全螢幕' : '全螢幕';
+    };
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
   }
@@ -117,7 +125,8 @@ export function initLayout() {
   const showBtn = document.createElement('button');
   showBtn.id = 'toolbar-show';
   showBtn.className = 'pane-btn';
-  showBtn.textContent = '☰ 工具列';
+  showBtn.innerHTML = iconHTML('menu') + '<span>工具列</span>';
+  showBtn.title = '顯示工具列';
   showBtn.hidden = true;
   document.body.appendChild(showBtn);
   const setToolbar = (visible) => {

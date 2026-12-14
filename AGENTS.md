@@ -1,4 +1,4 @@
-# 練舞 App — 給所有 AI 的共用規則
+# CueRina Dance Studio（練舞 App）— 給所有 AI 的共用規則
 
 這個專案由兩個 AI 一起開發：
 - **Claude**：統籌、寫規格和任務單、做中小型功能、審查所有程式碼
@@ -42,9 +42,25 @@ src/modules/
 7. 必須在 iPhone Safari 能用（記得 `playsinline`、使用者手勢才能播放、MediaRecorder 用 mp4）。
 8. 不要新增 npm 套件，除非任務有寫。
 
+## 設計規範（介面要一致）
+- 使用者可以自己換主題色（`src/modules/theme.js`），預設是 PANTONE 11-4201 Cloud Dancer。
+  **所有顏色一律用 CSS 變數**，不可以寫死任何顏色（影片上的深色半透明控制項除外）：
+  `--bg` `--surface` `--surface-solid` `--raised` `--raised-hover` `--field` `--pane`
+  `--line` `--line-strong` `--text` `--text-2` `--muted`
+  `--accent` `--accent-2` `--grad` `--accent-soft` `--accent-glow` `--on-accent` `--shadow`
+- 淺色、深色主題都要好看：換幾個顏色（含很深的顏色）檢查過再交
+- 按鈕用現成的 class：`.btn`（一般）、`.btn-primary`（主要動作）、`.chip`（開關，`.on` 為開啟）、
+  `.icon-btn`（只有圖示）、`.pane-btn`（浮在視窗上的按鈕）
+- 圖示用 `src/modules/icons.js`：HTML 寫 `<i data-icon="名稱"></i>`，JS 用 `setIcon()` / `iconHTML()`；
+  缺的圖示就在 icons.js 新增（24×24、線條、stroke-width 1.8），不要用 emoji 或文字符號當圖示
+- 浮在影片上的控制項：深色半透明底（rgba(0,0,0,.45)）＋模糊、白字，不用時淡出，不能擋住舞者
+- 手機（`pointer: coarse`）按鈕至少 44px 高；小螢幕（≤820px）只顯示圖示，文字放在 `title`
+- App 名稱：**CueRina Dance Studio**（簡稱 CueRina）。名稱出現在 index.html 的 `<title>`、`apple-mobile-web-app-title` 和 `.brand-name`
+
 ## 做完任務時
 1. 執行 `npm run build`，確定沒有錯誤。
 2. 在 `TASKS.md` 把你的任務狀態改成「待審查」，在下面寫：改了哪些檔案、怎麼測試、有什麼還沒做好。
 3. git commit，訊息格式：`TASK-編號: 簡短說明 (by Codex / Claude)`。
    Claude 無法執行 git，Claude 做完的任務由 Codex 在下一個任務開始前幫忙 commit。
-4. 不要接著做下一個任務，等 Claude 審查。
+4. git push 到 GitHub（網站 https://angye1010.github.io/dance-practice/ 會自動更新）。
+5. 不要接著做下一個任務，等 Claude 審查。

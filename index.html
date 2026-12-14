@@ -3,41 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>練舞 App</title>
+  <meta name="theme-color" content="#F0EEE9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CueRina" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CueRina Dance Studio</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <header id="toolbar">
-    <div class="group" id="source-controls">
-      <label class="btn">上傳影片<input type="file" id="file-input" accept="video/*" hidden /></label>
-      <input type="text" id="url-input" placeholder="貼上 YouTube 網址" />
-      <button class="btn" id="url-load">載入</button>
-      <button class="btn toggle" id="source-mirror">原影片鏡像</button>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">CueRina<span class="brand-sub">Dance Studio</span></span>
     </div>
-    <div class="group" id="camera-controls">
-      <select id="camera-select"></select>
-      <button class="btn" id="camera-start">開啟鏡頭</button>
-      <button class="btn toggle on" id="camera-mirror">鏡頭鏡像</button>
+
+    <div class="tb-section" id="source-controls">
+      <span class="tb-label">原影片</span>
+      <label class="btn btn-primary" title="上傳影片檔案（原畫質）">
+        <i data-icon="upload"></i><span class="lbl">上傳影片</span>
+        <input type="file" id="file-input" accept="video/*" hidden />
+      </label>
+      <div class="url-field">
+        <i data-icon="link"></i>
+        <input type="text" id="url-input" placeholder="貼上 YouTube 網址" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button class="btn btn-sm" id="url-load">載入</button>
+      </div>
+      <button class="chip" id="source-mirror" title="原影片左右翻轉"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
     </div>
-    <div class="group" id="layout-controls">
-      <button class="btn" id="layout-toggle">左右 / 上下</button>
-      <button class="btn" id="swap-panes">交換位置</button>
-      <button class="btn" id="fullscreen-btn" hidden>全螢幕</button>
-      <button class="btn" id="toolbar-hide" title="收起工具列">收起 ▲</button>
+
+    <div class="tb-section" id="camera-controls">
+      <span class="tb-label">鏡頭</span>
+      <div class="select-wrap" id="camera-select-wrap"><select id="camera-select" title="選擇鏡頭"></select></div>
+      <button class="btn" id="camera-start" title="開啟 / 關閉鏡頭"><i data-icon="camera"></i><span class="lbl">開啟鏡頭</span></button>
+      <button class="chip on" id="camera-mirror" title="鏡頭左右翻轉"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
+    </div>
+
+    <div class="tb-section tb-end" id="layout-controls">
+      <button class="icon-btn" id="layout-toggle" title="切換左右 / 上下排列"><i data-icon="layoutH"></i></button>
+      <button class="icon-btn" id="swap-panes" title="交換兩個視窗的位置"><i data-icon="swap"></i></button>
+      <button class="icon-btn" id="theme-btn" title="主題顏色"><i data-icon="palette"></i></button>
+      <button class="icon-btn" id="fullscreen-btn" title="全螢幕" hidden><i data-icon="fullscreen"></i></button>
+      <button class="icon-btn" id="toolbar-hide" title="收起工具列"><i data-icon="chevronUp"></i></button>
     </div>
   </header>
 
   <main id="stage" class="horizontal">
     <section class="pane" id="source-pane">
-      <div class="placeholder" id="source-placeholder">上傳影片或貼上 YouTube 網址</div>
+      <span class="pane-tag">原影片</span>
+      <div class="placeholder" id="source-placeholder">
+        <div class="ph-icon"><i data-icon="film"></i></div>
+        <div class="ph-title">放上你要練的舞</div>
+        <div class="ph-sub">上傳影片檔案，或在上方貼上 YouTube 網址</div>
+        <label class="btn btn-primary" for="file-input"><i data-icon="upload"></i>選擇影片</label>
+      </div>
       <video id="source-video" playsinline controls hidden></video>
       <div id="youtube-holder" hidden><div id="youtube-player"></div></div>
       <!-- 掛載點：TASK-01 播放控制列 -->
       <div id="source-controls-bar"></div>
     </section>
-    <div class="divider" id="divider" title="拖曳調整大小，雙擊回到一半"></div>
+
+    <div class="divider" id="divider" title="拖曳調整大小，雙擊回到一半"><span class="grip"></span></div>
+
     <section class="pane" id="camera-pane">
-      <div class="placeholder" id="camera-placeholder">按「開啟鏡頭」</div>
+      <span class="pane-tag">我的鏡頭</span>
+      <div class="placeholder" id="camera-placeholder">
+        <div class="ph-icon"><i data-icon="camera"></i></div>
+        <div class="ph-title">打開鏡頭，跟著一起跳</div>
+        <div class="ph-sub" id="camera-msg">手機、電腦鏡頭或外接相機都可以</div>
+        <button class="btn btn-primary" id="camera-cta"><i data-icon="camera"></i>開啟鏡頭</button>
+      </div>
       <video id="camera-video" playsinline autoplay muted hidden></video>
       <!-- 掛載點：鏡頭上的覆蓋層（疊影、錄影按鈕等） -->
       <div id="camera-overlay"></div>

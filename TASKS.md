@@ -25,7 +25,7 @@
 
 ---
 
-### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：待辦（TASK-00 完成後）
+### TASK-01　播放控制列：變速、AB 循環、倒數　｜　負責：Codex　｜　狀態：待辦（可以開始）
 負責檔案：新增 `src/modules/practice-controls.js`、`src/modules/practice-controls.css`；在 `src/main.js` 加一行啟動。
 可以在 `source-player.js` 的 player 介面加方法，但不要改其他部分。
 
@@ -40,12 +40,12 @@
 - 上傳檔案和 YouTube 都要能用（YouTube 速度只有固定級距，選不到的就停用）
 
 **貼給 Codex 的指令：**
-> 請先讀 AGENTS.md 和 TASKS.md。開始前先處理 Claude 做完的 TASK-02：執行 npm run build，
-> 有錯誤就告訴我（簡單的錯誤可以直接修），沒問題就 commit：`TASK-02: 版面完善 (by Claude)`，並把 TASK-02 狀態改成「完成」。
-> 接著只做 TASK-01。依照任務裡的需求和負責檔案實作，
+> 請先讀 AGENTS.md 和 TASKS.md。開始前先處理 Claude 做完的 TASK-02b：執行 npm run build，有錯誤就告訴我
+> （簡單的錯誤可以直接修），沒問題就 commit：`TASK-02b: 介面重新設計、主題顏色 (by Claude)` 並 push，把 TASK-02b 狀態改成「完成」。
+> 接著只做 TASK-01，介面要照 AGENTS.md 的「設計規範」。依照任務裡的需求和負責檔案實作，
 > 所有原影片操作都要透過 source-player.js 的 player 介面。
 > 做完執行 npm run build 確認沒錯誤，用瀏覽器實際測試，把 TASK-01 狀態改成「待審查」，
-> 寫上改了什麼、使用者要怎麼試，然後 commit。
+> 寫上改了什麼、使用者要怎麼試，然後 commit 並 push（網站會自動更新）。
 
 ---
 
@@ -71,6 +71,24 @@
 - 手指操作的裝置：按鈕高 44px、分隔線加粗，並有看不見的加大觸控範圍
 - 支援 iPhone 瀏海和底部橫條的安全區域
 - 使用者怎麼試：拖曳中間分隔線、按「放大」、按「收起 ▲」、按「全螢幕」；把瀏覽器視窗拉成直的看會不會自動變上下
+
+---
+
+### TASK-02b　介面重新設計＋主題顏色　｜　負責：Claude　｜　狀態：完成
+
+**完成紀錄（Claude）**
+- 改了：`index.html`、`src/style.css`、`src/main.js`、`src/modules/camera.js`、`src/modules/layout.js`；
+  新增 `src/modules/icons.js`、`src/modules/theme.js`
+- 淺色主題，預設 PANTONE 11-4201 Cloud Dancer；整個介面的顏色都由主題色自動推算
+- 工具列的調色盤按鈕打開「主題顏色」面板：
+  - Pantone 2026 色票：Cloud Dancer、Raindrops on Roses、Peach Dust、Lemon Icing、Ice Melt、Nimbus Cloud
+  - 光譜自訂：顏色方塊＋色相條＋色碼輸入
+  - 「收藏」把自訂顏色存進「我的色票」（點右上角 × 刪除）
+  - 「重設為預設」回到 Cloud Dancer；選擇會記住
+  - 很淡的顏色當背景、鮮豔的顏色當重點色、很深的顏色自動變深色模式
+- 工具列分「原影片」「鏡頭」「版面」三區，線條圖示；空白畫面有說明和大按鈕
+- App 名稱改為 CueRina Dance Studio
+- 已用桌機、手機尺寸，和 Cloud Dancer／Raindrops on Roses／Peach Dust／深色共四種主題截圖檢查過
 
 ---
 
@@ -108,6 +126,31 @@
 > 我只要在瀏覽器輸入驗證碼、按授權就好。登入後把專案推到我的 GitHub 公開 repo `dance-practice`，
 > 並設定 GitHub Actions 自動部署到 GitHub Pages（vite.config.js 要設定正確的 base 路徑）。
 > 完成後告訴我網站網址，把 TASK-04 狀態改成「完成」並 commit、push。
+
+---
+
+### TASK-05　Logo 和 App 圖示　｜　負責：Codex　｜　狀態：待辦（隨時可以做，和 TASK-01 不衝突）
+負責檔案：新增 `public/` 裡的圖示檔、`src/assets/logo.svg`；`index.html` 的 `<head>` 和 `.brand-mark`；
+`src/style.css` 裡 `.brand`、`.brand-mark` 相關樣式。
+
+需求：
+- 為 **CueRina Dance Studio** 設計 logo：一個圖形標誌（放在名字左邊）＋文字標準字
+- 風格：精緻、簡潔、有舞蹈感（律動、轉圈、腳尖、提示 cue、鏡子都可以參考），適合淺色的 Pantone Cloud Dancer 系列配色
+- 圖形標誌用 SVG，顏色用 `currentColor` 或 CSS 變數 `var(--accent)`，使用者換主題色時 logo 要跟著換色
+- 小尺寸（工具列 24px）也要清楚，不要太多細節
+- 輸出：
+  - `src/assets/logo.svg`（圖形標誌）
+  - `public/favicon.svg`（瀏覽器分頁圖示）
+  - `public/apple-touch-icon.png`（180×180，iPhone 加到主畫面的圖示，底色用 Cloud Dancer #F0EEE9）
+  - 也可以做 `public/icon-512.png` 備用
+- 把工具列 `.brand-mark` 換成新的 logo，`<head>` 加上 favicon 和 apple-touch-icon
+- 先給使用者 2～3 個方向的草圖（可以存成 `design/logo-options.html` 讓她用瀏覽器打開比較），她選好再做正式版
+
+**貼給 Codex 的指令：**
+> 請先讀 AGENTS.md 和 TASKS.md，只做 TASK-05。先設計 2～3 個 logo 方向，做成 design/logo-options.html，
+> 每個方向都在淺色（Cloud Dancer、Raindrops on Roses、Peach Dust）和深色底上各展示一次、也展示 24px 小尺寸，然後打開給我看，等我選。
+> 我選好之後再做正式版，依照任務裡的輸出清單完成。
+> 做完執行 npm run build，把 TASK-05 狀態改成「待審查」，寫上改了什麼、我要怎麼看，然後 commit 並 push。
 
 ---
 

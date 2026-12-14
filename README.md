@@ -1,4 +1,4 @@
-# 練舞 App
+# CueRina Dance Studio（練舞 App）
 
 ## 第一次啟動
 ```bash
