@@ -1,46 +1,89 @@
-.beats {
-  --beat-glass: rgba(0,0,0,.45);
-  --beat-ink: white;
-  --beat-field: rgba(255,255,255,.14);
-  --beat-edge: rgba(255,255,255,.24);
-  --beat-dark: rgba(0,0,0,.85);
-  font-size: 13px; font-variant-numeric: tabular-nums;
-}
+/* 八拍與 BPM（TASK-08 Codex；介面由 Claude 重新設計）
+   面板沿用 ghost.css 的 .cam-panel／.cp-* 深色玻璃樣式，和疊影、延遲鏡子一致 */
+.beats { font-variant-numeric: tabular-nums; }
 .beats-open { top: 8px; right: calc(20px + 2 * var(--btn-h)); }
-.beats output, .beats section {
-  position: absolute; color: var(--beat-ink); border-radius: 14px;
-  background: var(--beat-glass); border: 1px solid var(--beat-field);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+@media (max-width: 820px) { .beats-open { width: var(--btn-h); padding: 0; } }
+
+/* ---------- 畫面上的拍數：大數字＋第幾個八拍＋8 個點 ---------- */
+.beat-counter {
+  position: absolute; top: calc(var(--btn-h) + 16px); left: 10px; z-index: 16; pointer-events: none;
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  padding: 6px 12px 7px; border-radius: 14px; color: #fff;
+  background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-.beats output {
-  top: 46px; left: 10px; z-index: 16; padding: 6px 12px;
-  font-size: 18px; font-weight: 650; pointer-events: none;
+.bc-n { grid-row: 1 / 3; font-size: 34px; line-height: 1; font-weight: 800; min-width: 1ch; text-align: center; }
+.bc-n.bc-one { color: #ffd36b; }
+.bc-bar { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+.bc-dots { display: flex; gap: 4px; }
+.bc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.bc-dots i.on { background: #fff; }
+.bc-dots i.one.on { background: #ffd36b; }
+
+/* ---------- 面板 ---------- */
+.beats-panel { width: min(340px, calc(100% - 16px)); gap: 8px; }
+.bp-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bp-summary > div {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
 }
-.beats section {
-  top: calc(14px + var(--btn-h)); right: 8px; z-index: 28;
-  width: min(344px, calc(100% - 16px)); padding: 10px;
-  max-height: calc(100% - var(--btn-h) - 22px); overflow: auto;
-  background: rgba(12,10,15,.8); overscroll-behavior: contain;
+.bp-summary b { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.bp-summary small { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+.bp-status { margin: 0; min-height: 1.4em; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
+.beats-panel progress { width: 100%; height: 6px; accent-color: #fff; }
+
+.bp-label {
+  display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; color: rgba(255, 255, 255, 0.9);
 }
-.beats header, .beats section div, .beats label {
-  display: flex; align-items: center; gap: 6px; justify-content: space-between;
+.bp-label span {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 11px; color: #141414; background: rgba(255, 255, 255, 0.9);
 }
-.beats header { padding-left: 5px; font-size: 15px; }
-.beats section div { margin-top: 7px; flex-wrap: wrap; }
-.beats section :is(button,input) {
-  color: var(--beat-ink); background: var(--beat-field); border: 1px solid var(--beat-edge);
-  height: var(--btn-h); border-radius: 10px;
+
+.beats-panel button { font: inherit; color: #fff; cursor: pointer; }
+.beats-panel button:disabled { opacity: .4; cursor: default; }
+.bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bp-big {
+  height: var(--btn-h); border-radius: 10px; font-size: 13px; font-weight: 700;
+  border: 0; background: rgba(255, 255, 255, 0.92); color: #141414 !important;
 }
-.beats section :is(.btn,.chip) { flex: 1; padding: 0 7px; font-size: 13px; }
-.beats section button.on, .beats section button:hover:not(:disabled) {
-  color: var(--beat-dark); background: var(--beat-ink);
+.bp-big:hover:not(:disabled) { background: #fff; }
+
+.bp-line { display: flex; align-items: center; gap: 6px; }
+.bp-name { flex: 0 0 62px; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.bp-step {
+  flex: 0 0 calc(var(--btn-h) - 2px); height: calc(var(--btn-h) - 4px); border-radius: 9px; font-size: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2); background: transparent;
 }
-.beats button:disabled { cursor: default; opacity: .42; }
-.beats p { margin: 9px 3px; line-height: 1.5; }
-.beats label { padding-left: 4px; }
-.beats input[type=number] { width: 80px; font-size: 16px; text-align: center; }
-.beats input[type=range] { width: 55%; accent-color: var(--beat-ink); }
-.beats progress { display: block; width: 100%; height: 7px; margin-top: 10px; }
+.bp-step.bp-wide { flex: 1; font-size: 12px; }
+.bp-step.bp-main { flex: 1.3; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, 0.92); color: #141414 !important; border: 0; }
+.bp-step:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.bp-step.bp-main:hover { background: #fff; }
+.bp-line input[type=number] {
+  flex: 1; min-width: 0; height: calc(var(--btn-h) - 4px); border-radius: 9px; text-align: center;
+  font: inherit; font-size: 16px; font-weight: 700; color: #fff;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.bp-line .beats-lag-v { flex: 1; text-align: center; font-size: 13px; font-weight: 600; }
+.bp-hint { margin: -2px 0 0; font-size: 11px; line-height: 1.5; color: rgba(255, 255, 255, 0.55); }
+
+.bp-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  min-height: calc(var(--btn-h) - 4px); padding: 0 2px; border: 0; background: transparent; font-size: 13px; text-align: left;
+}
+.bp-toggle .sw {
+  position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: background .2s;
+}
+.bp-toggle .sw::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; transition: transform .2s;
+}
+.bp-toggle[aria-pressed="true"] .sw { background: #fff; }
+.bp-toggle[aria-pressed="true"] .sw::after { background: #141414; transform: translateX(16px); }
+.bp-vol input { flex: 1; accent-color: #fff; }
+
+/* ---------- 時間軸上的八拍刻度 ---------- */
 .beat-ticks {
   position: absolute; bottom: -5px; left: 7px; right: 7px; height: 5px; pointer-events: none;
   background-image: linear-gradient(to right, currentColor 1.5px, transparent 1.5px);
@@ -48,4 +91,3 @@
   transform: translateX(var(--beat-start));
   clip-path: inset(0 var(--beat-start) 0 0);
 }
-@media (max-width:820px) { .beats-open { width: var(--btn-h); padding: 0; } }

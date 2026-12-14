@@ -31,7 +31,7 @@ export function initPracticeControls(player, beats) {
         ${button('A', '設定循環起點（[）')}
         ${button('B', '設定循環終點（]）')}
         ${button('clear', '清除循環', 'close')}
-        <label title="循環前倒數">${iconHTML('timer')}<span></span><select aria-label="循環前倒數">
+        <label title="播放前倒數（每次按播放、每次循環都會倒數）">${iconHTML('timer')}<span></span><select aria-label="播放前倒數">
           <option value="0">不倒數</option><option value="3">3 秒</option><option value="5">5 秒</option>
         </select></label>
       </div>
@@ -164,8 +164,32 @@ export function initPracticeControls(player, beats) {
     } else if (player.isPlaying()) player.pause();
     else {
       if (b !== null && (player.getTime() >= b || player.getTime() < a)) player.seek(a);
-      play();
+      countdownThenPlay();
     }
+  }
+  // 有設定倒數時，每次按播放都先倒數再開始（不限 AB 循環）（Claude 依使用者需求修改）
+  function countdownThenPlay() {
+    const secs = Number(delay.value);
+    if (!secs) return play();
+    cancel();
+    counting = true;
+    state(false);
+    const end = performance.now() + secs * 1000;
+    function tick() {
+      if (!counting) return;
+      const left = Math.ceil((end - performance.now()) / 1000);
+      message.hidden = left <= 0;
+      if (left > 0) {
+        message.classList.remove('pc-note');
+        message.textContent = left;
+        timer = setTimeout(tick, 100);
+      } else {
+        counting = false;
+        state(false);
+        play();
+      }
+    }
+    tick();
   }
   function seek(t) {
     cancel();

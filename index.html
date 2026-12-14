@@ -30,14 +30,11 @@
         <input type="text" id="url-input" placeholder="貼上 YouTube 網址" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <button class="btn btn-sm" id="url-load">載入</button>
       </div>
-      <button class="chip" id="source-mirror" title="原影片左右翻轉"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
     </div>
 
     <div class="tb-section" id="camera-controls">
       <span class="tb-label">鏡頭</span>
-      <div class="select-wrap" id="camera-select-wrap"><select id="camera-select" title="選擇鏡頭"></select></div>
-      <button class="btn" id="camera-start" title="開啟 / 關閉鏡頭"><i data-icon="camera"></i><span class="lbl">開啟鏡頭</span></button>
-      <button class="chip on" id="camera-mirror" title="鏡頭左右翻轉"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
+      <div class="select-wrap" id="camera-select-wrap" hidden><select id="camera-select" title="選擇鏡頭"></select></div>
     </div>
 
     <div class="tb-section tb-end" id="layout-controls">
@@ -51,7 +48,11 @@
 
   <main id="stage" class="horizontal">
     <section class="pane" id="source-pane">
-      <span class="pane-tag">原影片</span>
+      <!-- 視窗左上角：名稱＋這個視窗自己的開關（鏡像等），放在一起才不會搞混 -->
+      <div class="pane-head">
+        <span class="pane-tag">原影片</span>
+        <button class="pane-btn mirror-btn" id="source-mirror" title="原影片左右翻轉（鏡像）" aria-label="原影片鏡像"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
+      </div>
       <div class="placeholder" id="source-placeholder">
         <div class="ph-icon"><i data-icon="film"></i></div>
         <div class="ph-title">放上你要練的舞</div>
@@ -67,7 +68,11 @@
     <div class="divider" id="divider" title="拖曳調整大小，雙擊回到一半"><span class="grip"></span></div>
 
     <section class="pane" id="camera-pane">
-      <span class="pane-tag">我的鏡頭</span>
+      <div class="pane-head">
+        <span class="pane-tag">我的鏡頭</span>
+        <button class="pane-btn" id="camera-start" title="開啟 / 關閉鏡頭" aria-label="開啟 / 關閉鏡頭"><i data-icon="camera"></i><span class="lbl">開啟鏡頭</span></button>
+        <button class="pane-btn mirror-btn on" id="camera-mirror" title="鏡頭左右翻轉（鏡像）" aria-label="鏡頭鏡像"><i data-icon="mirror"></i><span class="lbl">鏡像</span></button>
+      </div>
       <div class="placeholder" id="camera-placeholder">
         <div class="ph-icon"><i data-icon="camera"></i></div>
         <div class="ph-title">打開鏡頭，跟著一起跳</div>

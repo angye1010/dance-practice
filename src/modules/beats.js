@@ -78,20 +78,45 @@ export function initBeats(player) {
   const root = document.createElement('div');
   root.className = 'beats';
   root.hidden = true;
+  // 介面分成三步：找出拍子 → 校正 → 顯示（Claude 重新設計）
   root.innerHTML = `
-    <button class="pane-btn beats-open" title="八拍與 BPM" aria-label="八拍與 BPM">${iconHTML('timer')}<span class="lbl">八拍</span></button>
-    <output hidden></output>
-    <section role="dialog" aria-label="八拍與 BPM" hidden>
-      <header><strong>八拍與 BPM</strong><button class="icon-btn" title="關閉" aria-label="關閉">${iconHTML('close')}</button></header>
-      <div><button class="btn" data-id="auto">自動抓拍子</button><button class="btn" data-id="tap">打拍子 T</button></div>
+    <button class="pane-btn beats-open" title="八拍與 BPM" aria-label="八拍與 BPM">${iconHTML('metronome')}<span class="lbl">八拍</span></button>
+    <output class="beat-counter" hidden></output>
+    <section class="cam-panel beats-panel" role="dialog" aria-label="八拍與 BPM" hidden>
+      <header class="cp-head"><span class="cp-title">八拍與 BPM</span><button class="cp-icon" title="關閉" aria-label="關閉">${iconHTML('close')}</button></header>
+      <div class="bp-summary">
+        <div><b class="bp-bpm">—</b><small>BPM（速度）</small></div>
+        <div><b class="bp-one">—</b><small>第 1 拍在</small></div>
+      </div>
+      <p class="bp-status" role="status"></p>
       <progress max="100" hidden></progress>
-      <p role="status"></p>
-      <div><label>BPM <input type="number" min="30" max="300" step="0.1" inputmode="decimal"></label>
-        <button class="btn" data-id="slower">−0.1</button><button class="btn" data-id="faster">+0.1</button></div>
-      <div><button class="btn" data-id="one">這裡是 1</button>
-        <button class="btn" data-id="early">前移 0.01 秒</button><button class="btn" data-id="late">後移 0.01 秒</button></div>
-      <div><button class="chip" data-id="show">顯示拍數</button><button class="chip" data-id="align">AB 對齊八拍</button></div>
-      <div><button class="chip" data-id="sound">節拍器</button><input aria-label="節拍器音量" type="range" min="0" max="100"></div>
+
+      <div class="bp-label"><span>1</span>找出拍子</div>
+      <div class="bp-pair">
+        <button class="bp-big" data-id="auto">自動抓拍子</button>
+        <button class="bp-big" data-id="tap">跟著音樂按 T</button>
+      </div>
+
+      <div class="bp-label"><span>2</span>校正</div>
+      <div class="bp-line"><span class="bp-name">速度</span>
+        <button class="bp-step" data-id="slower" title="BPM −0.1">−</button>
+        <input type="number" min="30" max="300" step="0.1" inputmode="decimal" aria-label="BPM">
+        <button class="bp-step" data-id="faster" title="BPM +0.1">＋</button></div>
+      <div class="bp-line"><span class="bp-name">第 1 拍</span>
+        <button class="bp-step bp-wide" data-id="early" title="整排拍子往前 0.02 秒">早一點</button>
+        <button class="bp-step bp-main" data-id="one" title="播到「1」的時候按，最接近的那一拍會變成 1">這裡是 1</button>
+        <button class="bp-step bp-wide" data-id="late" title="整排拍子往後 0.02 秒">晚一點</button></div>
+      <div class="bp-line"><span class="bp-name">延遲補償</span>
+        <button class="bp-step" data-id="lag-" title="拍數晚一點出現">−</button>
+        <output class="beats-lag-v"></output>
+        <button class="bp-step" data-id="lag+" title="拍數早一點出現">＋</button></div>
+      <p class="bp-hint">拍數比音樂慢就按＋。用藍牙耳機通常要提早 150～250 毫秒。</p>
+
+      <div class="bp-label"><span>3</span>顯示</div>
+      <button class="bp-toggle" data-id="show"><span>畫面顯示拍數</span><i class="sw"></i></button>
+      <button class="bp-toggle" data-id="align"><span>設 A、B 時對齊八拍開頭</span><i class="sw"></i></button>
+      <button class="bp-toggle" data-id="sound"><span>節拍器聲音</span><i class="sw"></i></button>
+      <label class="bp-line bp-vol"><span class="bp-name">音量</span><input type="range" min="0" max="100" aria-label="節拍器音量"></label>
     </section>`;
   pane.append(root);
   const find = selector => root.querySelector(selector);
@@ -102,10 +127,21 @@ export function initBeats(player) {
   let state = { ...defaults };
   let key, ticks, job, audio, lastBeat, frame, length, manualStart;
   let taps = [];
-  let lastClick = -1;
   const native = () => ['file', 'url'].includes(player.kind);
   const external = () => player.kind === 'douyin' || (player.kind === 'tiktok' && !player.supports('play'));
-  const time = () => external() ? (performance.now() - manualStart) / 1000 : player.getTime();
+  // 播放時間。YouTube 回報的時間更新不夠密（會卡一下才跳），用「上次回報＋經過時間」推算，拍數才不會慢半拍。（Claude 修改）
+  let clk = { media: 0, wall: 0 };
+  const time = () => {
+    if (external()) return (performance.now() - manualStart) / 1000;
+    const t = player.getTime();
+    const now = performance.now();
+    if (native() || !player.isPlaying()) { clk = { media: t, wall: now }; return t; }
+    if (t !== clk.media) clk = { media: t, wall: now };
+    return clk.media + (now - clk.wall) / 1000 * player.getRate();
+  };
+  // 延遲補償（全網站共用，不分影片）：正數＝拍數和節拍器提早出現
+  let lag = Number(localStorage.getItem('cuerina.beatLag')) || 0;
+  const beatTime = () => time() + lag / 1000;
   const step = () => 60 / state.bpm;
 
   function grid() {
@@ -118,39 +154,66 @@ export function initBeats(player) {
     ticks.style.setProperty('--beat-start', first / length * 100 + '%');
   }
 
-  function sound() {
-    if (!audio || audio.state !== 'running' || !state.volume) return;
-    const now = audio.currentTime;
-    // B 和 A 都是重拍時，跨循環只響一次。
-    if (now - lastClick < Math.min(.08, step() / player.getRate() * .45)) return;
-    lastClick = now;
-    const tone = audio.createOscillator(), gain = audio.createGain();
-    tone.frequency.value = lastBeat % 8 === 0 ? 1480 : 920;
-    gain.gain.setValueAtTime(state.volume / 350, now);
-    gain.gain.exponentialRampToValueAtTime(.0001, now + .05);
-    tone.connect(gain).connect(audio.destination);
-    tone.start(now);
-    tone.stop(now + .055);
-  }
-
   function update() {
     if (!key || !state.active) return;
     if (length !== player.getDuration()) grid();
-    const beat = Math.floor((time() - state.origin) / step() + .001);
+    const beat = Math.floor((beatTime() - state.origin) / step() + .001);
     if (beat === lastBeat) return;
     lastBeat = beat;
     const count = ((beat % 8) + 8) % 8 + 1;
-    counter.textContent = beat < 0 ? '準備 · ' + count : (Math.floor(beat / 8) + 1) + ' – ' + count;
-    const phase = (time() - state.origin) / step() - beat;
-    if (state.sound && (player.isPlaying() || external()) && phase < .5 && beat >= 0) sound();
+    const bar = Math.floor(beat / 8) + 1;
+    const dots = Array.from({ length: 8 }, (_, i) => `<i class="${i < count ? 'on' : ''}${i === 0 ? ' one' : ''}"></i>`).join('');
+    counter.innerHTML = `<span class="bc-bar">${beat < 0 ? '準備' : '第 ' + bar + ' 個八拍'}</span>` +
+      `<b class="bc-n${count === 1 ? ' bc-one' : ''}">${count}</b><span class="bc-dots">${dots}</span>`;
   }
+
+  // 節拍器：每 25 毫秒往前看 0.15 秒，把接下來的拍子用音訊時鐘精準排好（Claude 修改）
+  let scheduled = null, schedTimer = null;
+  function click(at, strong) {
+    const tone = audio.createOscillator(), gain = audio.createGain();
+    tone.frequency.value = strong ? 1480 : 920;
+    gain.gain.setValueAtTime(state.volume / 350, at);
+    gain.gain.exponentialRampToValueAtTime(.0001, at + .05);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + .055);
+  }
+  function schedule() {
+    const playing = external() || player.isPlaying();
+    if (!key || !state.active || !state.sound || !playing || !audio || audio.state !== 'running' || !state.volume) {
+      scheduled = null;
+      return;
+    }
+    const rate = external() ? 1 : player.getRate();
+    const now = beatTime();
+    const ahead = .15 * rate;
+    // 往回跳（AB 循環、拖時間軸）就重新排
+    if (scheduled !== null && (now - state.origin) / step() < scheduled - 1.5) scheduled = null;
+    let n = Math.ceil((now - state.origin) / step() - .001);
+    if (scheduled !== null) n = Math.max(n, scheduled + 1);
+    for (; state.origin + n * step() <= now + ahead; n++) {
+      if (n < 0) continue;
+      const at = audio.currentTime + Math.max(0, (state.origin + n * step() - now) / rate);
+      click(at, ((n % 8) + 8) % 8 === 0);
+      scheduled = n;
+    }
+  }
+  function startScheduler() {
+    clearInterval(schedTimer);
+    scheduled = null;
+    schedTimer = setInterval(schedule, 25);
+  }
+  startScheduler();
 
   function animate() {
     cancelAnimationFrame(frame);
     update();
     if (key && state.active && (external() || player.isPlaying())) frame = requestAnimationFrame(animate);
   }
+  const fmt = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
   function render() {
+    find('.bp-bpm').textContent = state.active ? state.bpm.toFixed(1) : '—';
+    find('.bp-one').textContent = state.active ? fmt(Math.max(0, state.origin)) : '—';
     bpm.value = state.bpm.toFixed(1);
     volume.value = state.volume;
     for (const name of ['show', 'align', 'sound']) {
@@ -229,7 +292,7 @@ export function initBeats(player) {
     const now = performance.now();
     const t = time();
     if (now - taps.at(-1)?.now > 2200) taps = [];
-    taps.push({ now, origin: taps[0]?.origin ?? t });
+    taps.push({ now, t, origin: taps[0]?.origin ?? t });
     if (taps.length > 9) taps.shift();
     if (taps.length === 1) {
       status.textContent = '再跟著音樂按幾次 T';
@@ -237,7 +300,11 @@ export function initBeats(player) {
     }
     const interval = (now - taps[0].now) / (taps.length - 1);
     const value = 60000 / interval / (player.isPlaying() ? player.getRate() : 1);
-    if (value >= 30 && value <= 300) state.origin = taps[0].origin;
+    if (value >= 30 && value <= 300) {
+      // 每一下都推回「第一下應該在哪」，取平均，比只用第一下準
+      const period = 60 / value;
+      state.origin = taps.reduce((sum, tp, i) => sum + (tp.t - i * period), 0) / taps.length;
+    }
     adjust(value);
   }
   control('tap').onclick = tap;
@@ -245,13 +312,30 @@ export function initBeats(player) {
   control('slower').onclick = () => adjust(state.bpm - .1);
   control('faster').onclick = () => adjust(state.bpm + .1);
   control('one').onclick = () => {
-    state.origin = time();
+    const t = time();
+    if (state.active) {
+      // 已經有拍子：把離現在最近的那一拍設成 1，拍子本身的位置不動（人按下去通常會慢 0.1～0.2 秒）
+      state.origin += Math.round((t - state.origin) / step()) * step();
+    } else state.origin = t;
     taps = [];
     adjust(state.bpm);
   };
-  for (const [id, delta] of [['early', -.01], ['late', .01]]) {
+  for (const [id, delta] of [['early', -.02], ['late', .02]]) {
     control(id).onclick = () => { state.origin += delta; adjust(state.bpm); };
   }
+  const lagView = find('.beats-lag-v');
+  const showLag = () => { lagView.textContent = (lag > 0 ? '提早 ' : lag < 0 ? '延後 ' : '') + Math.abs(lag) + ' 毫秒'; };
+  for (const [id, d] of [['lag-', -20], ['lag+', 20]]) {
+    control(id).onclick = () => {
+      lag = Math.max(-400, Math.min(400, lag + d));
+      try { localStorage.setItem('cuerina.beatLag', String(lag)); } catch {}
+      lastBeat = null;
+      scheduled = null;
+      showLag();
+      update();
+    };
+  }
+  showLag();
   function unlock() {
     if (!state.sound) return;
     audio ??= new AudioContext();
@@ -311,6 +395,7 @@ export function initBeats(player) {
   });
   player.on('play', () => {
     lastBeat = null;
+    scheduled = null;
     animate();
   });
   player.on('pause', animate);

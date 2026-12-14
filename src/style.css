@@ -199,9 +199,21 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 #youtube-holder { position: absolute; inset: 0; }
 .mirrored { transform: scaleX(-1); }
 
+/* 視窗左上角：名稱標籤＋這個視窗自己的開關（鏡像、鏡頭開關） */
+.pane-head {
+  position: absolute; top: 8px; left: 8px; z-index: 20;
+  display: flex; align-items: center; gap: 6px; max-width: calc(100% - 16px);
+}
+.pane-head .pane-btn { position: static; }
+.pane-head .pane-btn .lbl { font-size: 12px; }
+/* 開關打開時：亮白底深色圖示（淺色、深色底都看得清楚） */
+.pane-btn.on { background: rgba(255, 255, 255, 0.94) !important; color: #141414 !important; border-color: transparent !important; }
+.pane:not(:has(video:not([hidden]))):not(:has(#youtube-holder:not([hidden]))) .pane-btn.on {
+  background: var(--grad) !important; color: var(--on-accent) !important;
+}
 /* 視窗左上角的名稱標籤（深色玻璃，在影片上也看得清楚） */
 .pane-tag {
-  position: absolute; top: 10px; left: 10px; z-index: 15; pointer-events: none;
+  pointer-events: none; white-space: nowrap;
   padding: 5px 11px; border-radius: 999px;
   font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
   color: var(--text-2); background: var(--surface); border: 1px solid var(--line);
@@ -227,6 +239,13 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 .ph-title { font-size: 17px; font-weight: 600; color: var(--text); }
 .ph-sub { font-size: 13px; color: var(--text-2); line-height: 1.6; margin-bottom: 10px; }
 .ph-sub.error { color: var(--danger); }
+/* 鏡頭視窗下方有錄影按鈕、上方有工具列，空白畫面的內容往中間收，矮的時候隱藏圖示和說明 */
+#camera-pane { container-type: size; }
+#camera-placeholder { padding-top: calc(var(--btn-h) + 16px); padding-bottom: calc(var(--btn-h) + 40px); }
+@container (max-height: 380px) {
+  #camera-placeholder .ph-icon, #camera-placeholder .ph-sub:not(.error) { display: none; }
+  #camera-placeholder { gap: 10px; }
+}
 
 /* ---------- 浮在視窗上的按鈕 ---------- */
 .pane-btn {
@@ -372,3 +391,6 @@ i[data-icon] { display: inline-flex; font-style: normal; }
   }
   @keyframes tp-up { from { opacity: 0; transform: translateY(20px); } }
 }
+
+/* 工具列的「鏡頭」區只剩鏡頭選單；只有一個鏡頭（選單隱藏）時整區不顯示 */
+#camera-controls:not(:has(.select-wrap:not([hidden]))) { display: none; }
