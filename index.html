@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>練舞 App</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header id="toolbar">
+    <div class="group" id="source-controls">
+      <label class="btn">上傳影片<input type="file" id="file-input" accept="video/*" hidden /></label>
+      <input type="text" id="url-input" placeholder="貼上 YouTube 網址" />
+      <button class="btn" id="url-load">載入</button>
+      <button class="btn toggle" id="source-mirror">原影片鏡像</button>
+    </div>
+    <div class="group" id="camera-controls">
+      <select id="camera-select"></select>
+      <button class="btn" id="camera-start">開啟鏡頭</button>
+      <button class="btn toggle on" id="camera-mirror">鏡頭鏡像</button>
+    </div>
+    <div class="group" id="layout-controls">
+      <button class="btn" id="layout-toggle">左右 / 上下</button>
+      <button class="btn" id="swap-panes">交換位置</button>
+    </div>
+  </header>
+
+  <main id="stage" class="horizontal">
+    <section class="pane" id="source-pane">
+      <div class="placeholder" id="source-placeholder">上傳影片或貼上 YouTube 網址</div>
+      <video id="source-video" playsinline controls hidden></video>
+      <div id="youtube-holder" hidden><div id="youtube-player"></div></div>
+      <!-- 掛載點：TASK-01 播放控制列 -->
+      <div id="source-controls-bar"></div>
+    </section>
+    <div class="divider" id="divider" title="拖曳調整大小，雙擊回到一半"></div>
+    <section class="pane" id="camera-pane">
+      <div class="placeholder" id="camera-placeholder">按「開啟鏡頭」</div>
+      <video id="camera-video" playsinline autoplay muted hidden></video>
+      <!-- 掛載點：鏡頭上的覆蓋層（疊影、錄影按鈕等） -->
+      <div id="camera-overlay"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
