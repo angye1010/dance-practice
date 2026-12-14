@@ -4,7 +4,7 @@ import './practice-controls.css';
 const speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
-export function initPracticeControls(player) {
+export function initPracticeControls(player, beats) {
   const bar = document.getElementById('source-controls-bar');
   const pane = bar.parentElement;
   const button = (id, title, icon) =>
@@ -16,6 +16,7 @@ export function initPracticeControls(player) {
         <span class="pc-time"></span>
         <div class="pc-axis">
           <input type="range" min="0" step="0.01" value="0" aria-label="播放位置">
+          <div class="beat-ticks" hidden></div>
           <b hidden>A</b><b hidden>B</b>
         </div>
         <span class="pc-total"></span>
@@ -40,6 +41,7 @@ export function initPracticeControls(player) {
   const find = selector => bar.querySelector(selector);
   const action = id => find('[data-action="' + id + '"]');
   const slider = find('input');
+  beats.attach(find('.beat-ticks'));
   const [rate, delay] = bar.querySelectorAll('select');
   const markers = bar.querySelectorAll('b');
   const panel = find('.pc-panel');
@@ -187,12 +189,12 @@ export function initPracticeControls(player) {
   function mark(start) {
     cancel();
     state(player.isPlaying());
-    const t = player.getTime();
+    const t = beats.snap(player.getTime());
     if (start) {
       a = t;
       b = null;
     } else if (a === null || t <= a) {
-      notify(a === null ? '請先設定 A 起點' : 'B 必須在 A 之後');
+      notify(a === null ? '請先設定 A 起點' : 'B 必須在 A 之後，可關閉八拍對齊');
     } else {
       b = t;
       if (playing) repeat();

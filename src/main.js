@@ -1,3 +1,4 @@
+import { initBeats } from './modules/beats.js';
 import { initRecorder } from './modules/recorder.js';
 import { initPracticeControls } from './modules/practice-controls.js';
 import { initNotes } from './modules/notes.js';
@@ -12,7 +13,7 @@ import { initDelayMirror } from './modules/delay-mirror.js';
 initIcons();
 const theme = initTheme();
 const source = initSourcePlayer();
-initPracticeControls(source);
+initPracticeControls(source, initBeats(source));
 initNotes(source);
 const camera = initCamera();
 initLayout();

@@ -5,6 +5,7 @@
 // player 介面：
 //   kind            'file' | 'url' | 'youtube' | 'tiktok' | 'douyin' | null
 //   supports(feature) -> bool  練習列可操作的 play、pause、seek、rate、loop
+//   readMedia(signal, progress) -> Promise<ArrayBuffer>  讀取上傳檔或直連供本機分析
 //   getSourceKey() -> string|null  目前影片的識別碼（註記等功能用來分開存資料）
 //   play() / pause()
 //   seek(sec)
@@ -57,6 +58,25 @@ export function initSourcePlayer() {
 
   const player = {
     get kind() { return kind; },
+    async readMedia(signal, progress) {
+      if (!native()) throw new Error('這個來源請用 T 打拍子。');
+      const response = await fetch(video.currentSrc || video.src, { signal });
+      if (!response.ok) throw new Error('讀取影片失敗，請上傳檔案或手動打拍。');
+      const size = Number(response.headers.get('content-length'));
+      if (!size || !response.body) return response.arrayBuffer();
+      const reader = response.body.getReader();
+      let loaded = 0;
+      const stream = new ReadableStream({
+        async pull(controller) {
+          const { done, value } = await reader.read();
+          if (done) return controller.close();
+          loaded += value.length;
+          progress(Math.min(1, loaded / size));
+          controller.enqueue(value);
+        },
+      });
+      return new Response(stream).arrayBuffer();
+    },
     getSourceKey() { return sourceKey; },
     supports(feature) {
       const basic = native() || kind === 'youtube' || (kind === 'tiktok' && clip?.ready === true);
