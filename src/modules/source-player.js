@@ -177,17 +177,53 @@ export function initSourcePlayer() {
     e.preventDefault();
     dragDepth = 0;
     pane.classList.remove('drop-ready');
-    const files = [...(e.dataTransfer?.files || [])];
+    useFiles([...(e.dataTransfer?.files || [])]);
+  });
+  // 複製貼上：在「照片」App 或 Finder 複製影片（⌘C），回到網頁按 ⌘V（FIX-04）
+  window.addEventListener('paste', (e) => {
+    if (e.target.closest?.('input,textarea,[contenteditable="true"]')) return; // 在網址欄貼網址照舊
+    const files = [...(e.clipboardData?.files || [])];
     if (!files.length) return;
-    // 「照片」App 給的檔案有時候沒有標類型，就看副檔名；都沒有就直接試著播放
-    const file = files.find((f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name))
-      ?? files.find((f) => !f.type);
-    if (!file) return hint('這不是影片檔。請拖影片進來，或按「相簿／檔案」選擇。');
+    e.preventDefault();
+    useFiles(files);
+  });
+
+  // 「照片」App 給的影片檔常常沒有正確的檔案類型、檔名也是一串亂碼，
+  // 所以不只看類型和副檔名：其他檔案都實際試播看看，能播就用（FIX-04）
+  function canPlay(file) {
+    return new Promise((resolve) => {
+      const test = document.createElement('video');
+      const url = URL.createObjectURL(file);
+      const done = (ok) => { clearTimeout(timer); URL.revokeObjectURL(url); test.removeAttribute('src'); resolve(ok); };
+      const timer = setTimeout(() => done(false), 5000);
+      test.muted = true;
+      test.preload = 'metadata';
+      test.onloadedmetadata = () => done(test.videoWidth > 0 || test.duration > 0);
+      test.onerror = () => done(false);
+      test.src = url;
+    });
+  }
+  async function useFiles(files) {
+    if (!files.length) return;
+    const looksVideo = (f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name);
+    const others = files.filter((f) => !looksVideo(f) && !f.type.startsWith('image/') && !f.type.startsWith('text/'));
+    let file = files.find(looksVideo);
+    if (!file) {
+      hint('讀取中…');
+      for (const f of others) { if (await canPlay(f)) { file = f; break; } }
+    }
+    if (!file) {
+      const photo = files.some((f) => f.type.startsWith('image/'));
+      return hint(photo
+        ? '只收到影片的縮圖，沒收到影片本身。請先把影片從「照片」App 拖到桌面，再從桌面拖進來；或換用 Safari 試試。'
+        : '這不是影片檔（' + files.map((f) => f.type || f.name).join('、') + '）。請拖影片進來，或按「相簿／檔案」選擇。');
+    }
+    tip.hidden = true;
     const dt = new DataTransfer();
     dt.items.add(file);
     fileInput.files = dt.files;
     fileInput.dispatchEvent(new Event('change'));
-  });
+  }
   function loadNative(src, type) {
     kind = type;
     if (type === 'file') objectUrl = src;
