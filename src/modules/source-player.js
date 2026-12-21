@@ -154,19 +154,35 @@ export function initSourcePlayer() {
     loadNative(URL.createObjectURL(file), 'file');
     fileInput.value = '';
   });
-  // 電腦：把影片（例如從「照片」App 或 Finder）直接拖進原影片視窗（Claude 新增）
+  // 電腦：把影片（從「照片」App、Finder、檔案總管）拖進網頁任何地方都會載入（Claude 新增，FIX-03 修正）
+  // 「照片」App 拖曳時瀏覽器不一定會先告訴我們是檔案，所以整個網頁一律擋下「拖進來就開新分頁」的預設行為。
   const pane = video.closest('.pane');
-  pane.addEventListener('dragover', (e) => {
-    if (![...(e.dataTransfer?.items || [])].some((i) => i.kind === 'file')) return;
+  let dragDepth = 0;
+  const external = (e) => !e.dataTransfer || [...(e.dataTransfer.types || [])].some((t) => t !== 'text/plain' && t !== 'text/html') || e.dataTransfer.types.length === 0;
+  window.addEventListener('dragenter', (e) => {
+    if (!external(e)) return;
     e.preventDefault();
+    dragDepth++;
     pane.classList.add('drop-ready');
   });
-  pane.addEventListener('dragleave', (e) => { if (!pane.contains(e.relatedTarget)) pane.classList.remove('drop-ready'); });
-  pane.addEventListener('drop', (e) => {
-    pane.classList.remove('drop-ready');
-    const file = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(f.name));
-    if (!file) return;
+  window.addEventListener('dragover', (e) => {
+    e.preventDefault(); // 不讓瀏覽器自己開檔案
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) pane.classList.remove('drop-ready');
+  });
+  window.addEventListener('drop', (e) => {
     e.preventDefault();
+    dragDepth = 0;
+    pane.classList.remove('drop-ready');
+    const files = [...(e.dataTransfer?.files || [])];
+    if (!files.length) return;
+    // 「照片」App 給的檔案有時候沒有標類型，就看副檔名；都沒有就直接試著播放
+    const file = files.find((f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name))
+      ?? files.find((f) => !f.type);
+    if (!file) return hint('這不是影片檔。請拖影片進來，或按「相簿／檔案」選擇。');
     const dt = new DataTransfer();
     dt.items.add(file);
     fileInput.files = dt.files;
