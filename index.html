@@ -21,8 +21,8 @@
 
     <div class="tb-section" id="source-controls">
       <span class="tb-label">原影片</span>
-      <label class="btn btn-primary" title="上傳影片檔案（原畫質）">
-        <i data-icon="upload"></i><span class="lbl">上傳影片</span>
+      <label class="btn btn-primary" title="從相簿或檔案選影片（原畫質）">
+        <i data-icon="upload"></i><span class="lbl">相簿／檔案</span>
         <input type="file" id="file-input" accept="video/*" hidden />
       </label>
       <div class="url-field">
@@ -58,7 +58,9 @@
         <div class="ph-icon"><i data-icon="film"></i></div>
         <div class="ph-title">放上你要練的舞</div>
         <div class="ph-sub">上傳影片檔案，或在上方貼上 YouTube 網址</div>
-        <label class="btn btn-primary" for="file-input"><i data-icon="upload"></i>選擇影片</label>
+        <label class="btn btn-primary" for="file-input"><i data-icon="upload"></i>從相簿選影片</label>
+        <div class="ph-tip ph-tip-touch">iPhone：點了之後選「照片圖庫」</div>
+        <div class="ph-tip ph-tip-mouse">電腦：從「照片」App 把影片直接拖進來，<br>或在選檔視窗左邊點「照片」</div>
       </div>
       <video id="source-video" playsinline controls hidden></video>
       <div id="youtube-holder" hidden><div id="youtube-player"></div></div>

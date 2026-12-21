@@ -154,6 +154,24 @@ export function initSourcePlayer() {
     loadNative(URL.createObjectURL(file), 'file');
     fileInput.value = '';
   });
+  // 電腦：把影片（例如從「照片」App 或 Finder）直接拖進原影片視窗（Claude 新增）
+  const pane = video.closest('.pane');
+  pane.addEventListener('dragover', (e) => {
+    if (![...(e.dataTransfer?.items || [])].some((i) => i.kind === 'file')) return;
+    e.preventDefault();
+    pane.classList.add('drop-ready');
+  });
+  pane.addEventListener('dragleave', (e) => { if (!pane.contains(e.relatedTarget)) pane.classList.remove('drop-ready'); });
+  pane.addEventListener('drop', (e) => {
+    pane.classList.remove('drop-ready');
+    const file = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(f.name));
+    if (!file) return;
+    e.preventDefault();
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+    fileInput.dispatchEvent(new Event('change'));
+  });
   function loadNative(src, type) {
     kind = type;
     if (type === 'file') objectUrl = src;
@@ -290,7 +308,7 @@ export function initSourcePlayer() {
 
   urlInput.placeholder = '貼上影片網址';
   urlInput.title = 'YouTube、抖音、TikTok 或 MP4、WebM、MOV 直連';
-  placeholder.querySelector('.ph-sub').textContent = '上傳影片或貼上 YouTube、抖音、TikTok、影片直連';
+  placeholder.querySelector('.ph-sub').textContent = '從相簿或檔案選影片，或在上方貼上 YouTube、抖音、TikTok 網址';
   urlLoad.addEventListener('click', async () => {
     const attempt = ++linkRequest;
     const text = urlInput.value.trim();
